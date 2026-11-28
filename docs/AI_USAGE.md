@@ -1,5 +1,15 @@
 # Ghi nhận trợ lý AI
 
+## Tuấn — UI stream và nghiệm thu H1 — 28/11/2026
+
+Codex hỗ trợ state/reset, nguồn/lý do chuyển người, khai báo phương pháp
+Banking đang nạp và nối UI vào NDJSON của PR #5. Worker HTTP tách khỏi UI;
+chữ tạm chỉ được chốt theo `done.response`, hủy/reset/đổi mode đóng kết nối
+và bỏ phản hồi đến muộn. Test dùng stream có điều khiển; số liệu chạy thật
+được lưu riêng ở các file verification, không suy từ kết quả mock.
+Encoder/head/ngưỡng Banking của Cầu và generator/prompt của Lâm được dùng
+theo artifact/config bàn giao. Các thay đổi đang ở nhánh riêng của Tuấn.
+
 ## Gói B Docs-QA generator — 24/11/2026
 
 Claude (Anthropic) hỗ trợ viết adapter generator Ollama (kiểm tra nguồn trích,

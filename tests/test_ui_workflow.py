@@ -16,6 +16,7 @@ def test_mock_stream_terminal_states_do_not_resume():
     assert 0 < len(first.visible) < len(stream.text)
     cancelled = cancel_mock(first)
     assert cancelled.status == "cancelled" and cancelled.event == "cancelled"
+    assert cancelled.visible == ""
     assert advance_mock(cancelled) == cancelled
     done = advance_mock(stream, len(stream.text))
     assert done.status == "complete" and done.visible == stream.text
@@ -102,6 +103,9 @@ def ui(monkeypatch, rows):
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "ui" / "app.py"))
     app.run(timeout=10)
     assert not app.exception
+    # Existing request/response checks intentionally exercise the JSON path.
+    # Real stream lifecycle and UI behaviour have dedicated tests.
+    app.checkbox(key="stream_docs").uncheck().run()
     yield app, calls
     st.cache_data.clear()
 
@@ -156,6 +160,8 @@ def test_mock_ui_completion_error_cancel_and_reset(ui, scenario, status):
     assert app.session_state["mock_stream"].status == "running"
     button(app, "Hủy stream").click().run()
     assert app.session_state["mock_stream"].status == "cancelled"
+    assert app.session_state["mock_stream"].visible == ""
+    assert not any(text.value for text in app.text)
     button(app, "Chạy mock stream").click().run()
     stream = app.session_state["mock_stream"]
     app.session_state["mock_stream"] = replace(stream, cursor=len(stream.text) - 1
@@ -187,3 +193,174 @@ def test_blank_input_and_workspace_change_do_not_send_or_resume_mock(ui):
     app.radio(key="mode").set_value("banking_triage").run()
     assert app.session_state["mock_stream"] is None
     assert not calls and not app.exception
+
+
+def test_mode_switch_preserves_drafts_and_reset_only_clears_active_mode(ui):
+    app, calls = ui
+    app.text_area[0].input("Docs draft").run()
+    app.radio(key="mode").set_value("banking_triage").run()
+    assert app.text_area[0].value == ""
+    app.text_area[0].input("Banking draft").run()
+    app.radio(key="mode").set_value("docs_qa").run()
+    assert app.text_area[0].value == "Docs draft"
+    button(app, "＋ Hội thoại mới").click().run()
+    assert app.text_area[0].value == ""
+    app.radio(key="mode").set_value("banking_triage").run()
+    assert app.text_area[0].value == "Banking draft"
+    app.radio(key="mode").set_value("docs_qa").run()
+    assert app.text_area[0].value == "" and not calls and not app.exception
+
+
+def test_reset_during_mock_clears_stream_without_erasing_other_mode(ui):
+    app, calls = ui
+    app.text_area[0].input("uniqueaddress").run()
+    button(app, "Gửi câu hỏi").click().run()
+    saved_docs = app.session_state["conversations"]["docs_qa"].copy()
+    app.radio(key="mode").set_value("banking_triage").run()
+    app.radio(key="transport").set_value("Mock stream · Demo").run()
+    app.text_area[0].input("card draft").run()
+    button(app, "Chạy mock stream").click().run()
+    assert app.session_state["mock_stream"].status == "running"
+    button(app, "＋ Hội thoại mới").click().run()
+    assert app.session_state["mock_stream"] is None
+    assert app.text_area[0].value == ""
+    assert app.session_state["conversations"]["banking_triage"] == {
+        "history": [], "records": [], "latest": None}
+    app.radio(key="mode").set_value("docs_qa").run()
+    app.radio(key="transport").set_value("API thật").run()
+    assert app.session_state["conversations"]["docs_qa"] == saved_docs
+    assert app.metric and len(calls) == 1 and not app.exception
+
+
+@pytest.mark.parametrize("decision", ["retrieved", "handoff"])
+def test_non_answer_text_is_not_displayed_or_saved_as_assistant(ui, monkeypatch, decision):
+    import supportlens.ui_client as client
+    app, _ = ui
+    app.text_area[0].input("uniqueaddress").run()
+    button(app, "Gửi câu hỏi").click().run()
+    value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
+    value = value.model_copy(update={"decision": decision, "answer": "UNFINISHED_ANSWER"})
+    monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
+    app.text_area[0].input("next question").run()
+    button(app, "Gửi câu hỏi").click().run()
+    state = app.session_state["conversations"]["docs_qa"]
+    assert all(turn["role"] == "user" for turn in state["history"])
+    assert not any("UNFINISHED_ANSWER" in item.value for item in app.markdown)
+    # A later request moves the fallback into the visible session history.
+    app.text_area[0].input("another question").run()
+    button(app, "Gửi câu hỏi").click().run()
+    assert not any("UNFINISHED_ANSWER" in item.value for item in app.markdown)
+    assert not app.exception
+
+
+def test_answer_sources_distinguish_citations_from_retrieval_and_reset(ui, monkeypatch):
+    import supportlens.ui_client as client
+    app, _ = ui
+    app.text_area[0].input("uniqueaddress").run()
+    button(app, "Gửi câu hỏi").click().run()
+    value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
+    cited = value.evidence[1]
+    answer = value.model_copy(update={"decision": "answer", "answer": "Final answer.",
+                                     "citations": [cited.evidence_id]})
+    monkeypatch.setattr(client, "request_assist", lambda *a: (answer, None))
+    app.text_area[0].input("question with answer").run()
+    button(app, "Gửi câu hỏi").click().run()
+    labels = [item.label for item in app.expander]
+    assert sum("Được trích dẫn" in label for label in labels) == 1
+    assert any(cited.title in label and "Được trích dẫn" in label for label in labels)
+    assert sum("Chỉ truy xuất" in label for label in labels) == len(value.evidence) - 1
+    summary = next(item.value for item in app.caption if item.value.startswith("Nguồn trích dẫn:"))
+    assert cited.title in summary and cited.evidence_id in summary
+    assert value.evidence[0].evidence_id not in summary
+    for item in value.evidence:
+        assert any(item.text in element.value for element in app.markdown)
+        assert any(item.evidence_id in element.value and item.doc_id in element.value
+                   for element in app.caption)
+    assert any("không phải xác suất" in element.value for element in app.caption)
+    button(app, "＋ Hội thoại mới").click().run()
+    assert not any("Được trích dẫn" in item.label or "Chỉ truy xuất" in item.label for item in app.expander)
+    assert not any(item.value == "Nguồn tài liệu" for item in app.subheader)
+    assert not app.exception
+
+
+@pytest.mark.parametrize("reason,message", [
+    ("retrieval_below_dev_threshold;gate_not_fitted",
+     "Các đoạn tài liệu tìm được chưa đủ bằng chứng để hệ thống trả lời tự động."),
+    ("new_backend_reason;extra_context", "new_backend_reason;extra_context"),
+    ("", "Dịch vụ chưa cung cấp lý do cụ thể."),
+])
+def test_docs_handoff_reason_is_visible_with_sources_and_in_history(ui, monkeypatch, reason, message):
+    import supportlens.ui_client as client
+    app, _ = ui
+    app.text_area[0].input("uniqueaddress").run()
+    button(app, "Gửi câu hỏi").click().run()
+    value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
+    handoff = value.model_copy(update={"decision": "handoff", "reason": reason})
+    monkeypatch.setattr(client, "request_assist", lambda *a: (handoff, None))
+    app.text_area[0].input("handoff question").run()
+    button(app, "Gửi câu hỏi").click().run()
+    assert any("Lý do chuyển người: " + message == item.value for item in app.markdown)
+    assert any("Chỉ truy xuất" in item.label for item in app.expander)
+    assert not any("Được trích dẫn" in item.label for item in app.expander)
+    button(app, "Gửi câu hỏi").click().run()
+    assert any("Lý do chuyển người: " + message == item.value for item in app.caption)
+    assert not app.exception
+
+
+def test_handoff_without_evidence_does_not_keep_previous_source_cards(ui, monkeypatch):
+    import supportlens.ui_client as client
+    app, _ = ui
+    app.text_area[0].input("uniqueaddress").run()
+    button(app, "Gửi câu hỏi").click().run()
+    value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
+    handoff = value.model_copy(update={"decision": "handoff", "evidence": [],
+                                      "reason": "retrieval_below_dev_threshold"})
+    monkeypatch.setattr(client, "request_assist", lambda *a: (handoff, None))
+    app.text_area[0].input("no evidence question").run()
+    button(app, "Gửi câu hỏi").click().run()
+    assert any("Không có đoạn tài liệu nguồn" in item.value for item in app.info)
+    assert not any("Chỉ truy xuất" in item.label or "Được trích dẫn" in item.label for item in app.expander)
+    button(app, "＋ Hội thoại mới").click().run()
+    assert not any("Lý do chuyển người:" in item.value for item in app.markdown)
+    assert not app.exception
+
+
+def test_banking_handoff_shows_backend_reason_without_document_sources(ui, monkeypatch):
+    from supportlens.contracts import AssistResponse, Latency
+    import supportlens.ui_client as client
+    app, _ = ui
+    value = AssistResponse(request_id="synthetic-handoff", mode="banking_triage",
+                           model_scope="handoff50", artifact_version="synthetic-test-head",
+                           decision="handoff", reason="banking_reason_from_pipeline",
+                           predicted_intent="card", score=0.3, score_method="H1",
+                           latency=Latency(total_ms=1))
+    monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
+    app.radio(key="mode").set_value("banking_triage").run()
+    app.text_area[0].input("card question").run()
+    button(app, "Gửi câu hỏi").click().run()
+    assert any("Lý do chuyển người: banking_reason_from_pipeline" == item.value for item in app.markdown)
+    assert any(item.value == "Nhóm đề xuất · Chưa chấp nhận" for item in app.subheader)
+    assert not any(item.value == "Nguồn tài liệu" for item in app.subheader)
+    assert not app.exception
+
+
+def test_banking_selector_only_offers_loaded_methods(ui, monkeypatch):
+    import supportlens.ui_client as client
+    app, _ = ui
+    monkeypatch.setattr(client, "fetch_health", lambda url: ({
+        "docs_methods": ["R1"], "banking_model_ready": True,
+        "banking_methods": ["H1"],
+        "banking_serving": {"state": "ready", "is_mock": False}}, None))
+    button(app, "Kiểm tra lại kết nối").click().run()
+    app.radio(key="mode").set_value("banking_triage").run()
+    selector = app.selectbox(key="score_method")
+    assert selector.options == ["H1"] and not selector.disabled
+    assert not app.exception
+
+
+@pytest.mark.parametrize("methods", [None, "H1", ["H5"], [{}]])
+def test_health_rejects_invalid_method_capabilities(monkeypatch, methods):
+    payload = {"docs_methods": [], "banking_model_ready": True, "banking_methods": methods}
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: httpx.Response(
+        200, json=payload, request=httpx.Request("GET", "http://test/health")))
+    assert fetch_health("http://test")[0] is None

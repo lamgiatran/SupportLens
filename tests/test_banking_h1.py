@@ -75,6 +75,7 @@ def test_banking_h1_factory_works_with_runtime_from_env_and_api(tmp_path, monkey
         assert health["banking_model_ready"] is True
         assert health["banking_serving"]["is_mock"] is False
         assert health["banking_serving"]["state"] == "ready"
+        assert health["banking_methods"] == ["H1"]
 
         res = client.post("/v1/assist", json={
             "mode": "banking_triage",
@@ -88,6 +89,13 @@ def test_banking_h1_factory_works_with_runtime_from_env_and_api(tmp_path, monkey
         assert body["artifact_version"] == "handoff50-lr-h1-test"
         assert body["decision"] in {"accepted", "handoff"}
         assert 0.0 <= body["score"] <= 1.0
+
+        unsupported = client.post("/v1/assist", json={
+            "mode": "banking_triage", "question": "card question", "score_method": "H2"})
+        assert unsupported.status_code == 422
+        assert unsupported.json()["detail"]["code"] == "banking_method_not_supported"
+        assert unsupported.json()["detail"]["supported_methods"] == ["H1"]
+        assert unsupported.headers["X-Request-ID"]
 
         with pytest.raises(ValueError, match="H1"):
             runtime.pipeline.predict("test", method="H2")
