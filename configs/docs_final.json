@@ -1,0 +1,27 @@
+{
+  "freeze": "https://github.com/lamgiatran/SupportLens/issues/14#issuecomment-7241987166",
+  "serving_commit": "9f3d581607102c2f9edc6d49569d2562c9778489",
+  "method": "R7",
+  "ranker_version": "R7-chunk-19885a4a18eeaaa1",
+  "threshold": 2.9777157468279585,
+  "generator_version": "G-25d62dbba90da779",
+  "prompt_policy": "v2_checked",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "dense_cache_id": "4810cff123c22b2fdcdf3bc0ca61b63c8837ac89da7a400f478e285e4b059ff2",
+  "domains": ["dmv", "ssa", "studentaid", "va"],
+  "per_domain": 10,
+  "sample_prefix": "supportlens-final-20261128/",
+  "repo_sha256": {
+    "configs/default.json": "69b069da217dec07c4322959244266141818b96ae3eba487a7a3dc1d59fc7eea",
+    "configs/docs_encoder.json": "c84d0212171915055a7060d77010fcf75432a51da7f9fca1810f312a00f31d9b",
+    "artifacts/docs_ranker/model.json": "decce56f3f8b3ad683735538e08ae1a471fad1cc559810290db8bf79b2a5abc6",
+    "artifacts/docs_gates/R1.json": "91b7d6fbc7c5bf6c9bc634c6e0ccb8bde50a17fd89bd6f3159e8c7b5a6bebc92",
+    "artifacts/docs_gates/R3.json": "d2867eea4887d934f255970c257dcc954e3ad5bd69b223a6caf152c1ef1902d2",
+    "artifacts/docs_gates/R7.json": "5dc4e30e73932734a028cb35bdf6f2a41d4ef2958f50822cf9581c98f4fb24d6"
+  },
+  "data_sha256": {
+    "processed/docs_qa/manifest.json": "03dc40e63774bf0fd0b6b857d25a1786b0390bbfed88ff24dd0930aa2c156758",
+    "tokenizers/minilm/tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+    "tokenizers/qwen/tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  }
+}

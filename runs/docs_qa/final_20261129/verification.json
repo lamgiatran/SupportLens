@@ -1,0 +1,65 @@
+{
+  "queries_with_recomputed_metrics": 2214,
+  "strict_lenient_counts": {
+    "R1_strict": {
+      "top3_hits": 1042,
+      "labeled": 2214
+    },
+    "R1_lenient": {
+      "top3_hits": 1068,
+      "labeled": 2214
+    },
+    "R3_strict": {
+      "top3_hits": 1038,
+      "labeled": 2214
+    },
+    "R3_lenient": {
+      "top3_hits": 1072,
+      "labeled": 2214
+    },
+    "R7_strict": {
+      "top3_hits": 1252,
+      "labeled": 2214
+    },
+    "R7_lenient": {
+      "top3_hits": 1264,
+      "labeled": 2214
+    }
+  },
+  "api_matches_offline_top5_and_gate": 40,
+  "unique_live_generation_records": 27,
+  "retrieval_predictions_sha256": "7c0da7a72a5bdfdc2c12cec396b7667084cd478cc1eaad072abdbf28d5c8da47",
+  "answer_records_sha256": "ee4bbae0bb116cb93e7e01cdf38afa91bbbb2a70726d24141b2c2e1bb7ef661d",
+  "selection_sha256": "69e2315e14a3e1fbfb6695be01c5bf27c2d9cfb13c36a99a41315b79fbfeb39d",
+  "raw_source_offset_rule": ">=0.5 of any gold span inside a cited visible chunk prefix",
+  "evaluation_machine": {
+    "os": "Windows",
+    "cpu": "Intel Core i9-14900HX",
+    "local_gpu": "NVIDIA GeForce RTX 4080 Laptop GPU",
+    "ollama": "0.40.19",
+    "ollama_num_ctx": 2048,
+    "model_resident_vram_bytes_reported_by_ollama": 2085974179
+  },
+  "answer_by_domain": {
+    "dmv": {
+      "queries": 10,
+      "answered": 4,
+      "cites_visible_gold": 3
+    },
+    "ssa": {
+      "queries": 10,
+      "answered": 5,
+      "cites_visible_gold": 0
+    },
+    "studentaid": {
+      "queries": 10,
+      "answered": 7,
+      "cites_visible_gold": 4
+    },
+    "va": {
+      "queries": 10,
+      "answered": 8,
+      "cites_visible_gold": 2
+    }
+  }
+}

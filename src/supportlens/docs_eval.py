@@ -1,4 +1,4 @@
-"""Dev-only retrieval experiments; dialogue-cluster bootstrap preserves dependence."""
+"""Retrieval metrics and checks for dialogue-disjoint evaluation splits."""
 
 from collections import defaultdict
 from dataclasses import replace
@@ -23,6 +23,12 @@ def write_report(path, report):
 
 
 def load_dev(bundle, *, raw_validation=None):
+    return load_evaluation_split(bundle, "dev", raw_validation=raw_validation)
+
+
+def load_evaluation_split(bundle, partition, *, raw_validation=None):
+    if partition not in {"dev", "heldout"}:
+        raise ValueError("expected dev or heldout evaluation split")
     bundle = Path(bundle)
     manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
     def verified(name):
@@ -31,22 +37,24 @@ def load_dev(bundle, *, raw_validation=None):
             raise ValueError(f"bundle bytes changed: {name}")
         return value.decode("utf-8")
     split = json.loads(verified("splits.json"))
-    dev_ids = set(split["dialogues"]["dev"])
-    if dev_ids & (set(split["dialogues"]["train"]) | set(split["dialogues"]["heldout"])):
+    dialogue_sets = {name: set(split["dialogues"][name]) for name in ("train", "dev", "heldout")}
+    if sum(map(len, dialogue_sets.values())) != len(set.union(*dialogue_sets.values())):
         raise ValueError("overlapping dialogue splits")
-    queries = [json.loads(line) for line in verified("queries.dev.jsonl").splitlines()]
-    qrels = {r["query_id"]: r for r in map(json.loads, verified("qrels.dev.jsonl").splitlines())}
-    if len(queries) != len(qrels) or len({q["query_id"] for q in queries}) != len(queries):
+    dialogue_ids = dialogue_sets[partition]
+    queries = [json.loads(line) for line in verified(f"queries.{partition}.jsonl").splitlines()]
+    labels = list(map(json.loads, verified(f"qrels.{partition}.jsonl").splitlines()))
+    qrels = {r["query_id"]: r for r in labels}
+    if len(labels) != len(qrels) or len(queries) != len(qrels) or len({q["query_id"] for q in queries}) != len(queries):
         raise ValueError("query/qrels IDs must be unique and aligned")
-    if any(q["dialogue_id"] not in dev_ids or q["query_id"] not in qrels for q in queries):
-        raise ValueError("require dev queries only")
+    if any(q["dialogue_id"] not in dialogue_ids or q["query_id"] not in qrels for q in queries):
+        raise ValueError(f"require {partition} queries only")
     if raw_validation is not None:
         raw_validation = Path(raw_validation)
         if hashlib.sha256(raw_validation.read_bytes()).hexdigest() != manifest["sources_sha256"]["validation"]:
             raise ValueError("raw validation source changed")
-        raw = {r["query_id"]: r for r in examples(raw_validation, dialogue_ids=dev_ids)}
+        raw = {r["query_id"]: r for r in examples(raw_validation, dialogue_ids=dialogue_ids)}
         if set(raw) != {q["query_id"] for q in queries}:
-            raise ValueError("raw dev queries do not match the bundle")
+            raise ValueError(f"raw {partition} queries do not match the bundle")
         for q in queries:
             r = raw[q["query_id"]]
             if r["question"].strip() != q["question"]:
@@ -66,18 +74,22 @@ def query_metrics(ids, gold):
 
 
 def load_dev_grounding(raw_dir, manifest, dev_queries):
-    """Load source offsets only for the requested, already-verified dev query IDs."""
+    return load_evaluation_grounding(raw_dir, manifest, dev_queries)
+
+
+def load_evaluation_grounding(raw_dir, manifest, queries):
+    """Load source offsets for queries already validated against an evaluation split."""
     docs_path = Path(raw_dir) / "multidoc2dial_doc.json"
     val_path = Path(raw_dir) / "multidoc2dial_dial_validation.json"
     for path, role in [(docs_path, "documents"), (val_path, "validation")]:
         if hashlib.sha256(path.read_bytes()).hexdigest() != manifest["sources_sha256"][role]:
             raise ValueError("raw source hash mismatch")
     raw_docs = json.loads(docs_path.read_text(encoding="utf-8"))["doc_data"]
-    ids = {q["query_id"] for q in dev_queries}
-    dialogues = {q["dialogue_id"] for q in dev_queries}
+    ids = {q["query_id"] for q in queries}
+    dialogues = {q["dialogue_id"] for q in queries}
     raw = {r["query_id"]: r for r in examples(val_path, dialogue_ids=dialogues) if r["query_id"] in ids}
     if raw.keys() != ids:
-        raise ValueError("grounding references do not match the selected dev queries")
+        raise ValueError("grounding references do not match the selected queries")
     return raw_docs, raw
 
 

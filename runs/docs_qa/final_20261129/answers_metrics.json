@@ -1,0 +1,50 @@
+{
+  "split": "heldout",
+  "freeze": "https://github.com/lamgiatran/SupportLens/issues/14#issuecomment-7241987166",
+  "serving_commit": "9f3d581607102c2f9edc6d49569d2562c9778489",
+  "stage": "answers",
+  "valid_queries": 2214,
+  "invalid_inputs": 0,
+  "dialogues": 332,
+  "ranker": "R7-chunk-19885a4a18eeaaa1",
+  "selected": 40,
+  "sample_per_domain": {
+    "dmv": 10,
+    "ssa": 10,
+    "studentaid": 10,
+    "va": 10
+  },
+  "unique_dialogues": 40,
+  "generator": {
+    "state": "ready",
+    "model": "qwen2.5:3b",
+    "version": "G-25d62dbba90da779",
+    "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "error_type": null,
+    "warmup_ms": 7156.076999992365,
+    "deadline_seconds": 30.0,
+    "warmup_deadline_seconds": 120.0,
+    "cache_entries": 0
+  },
+  "decisions": {
+    "handoff": 16,
+    "answer": 24
+  },
+  "reasons": {
+    "retrieval_below_dev_threshold": 13,
+    "generated_with_verified_citations": 24,
+    "generator_insufficient_evidence": 3
+  },
+  "cache": {
+    "not_used": 13,
+    "miss": 27
+  },
+  "generation_attempts": 27,
+  "attempts_with_visible_gold": 13,
+  "answers_with_visible_gold": 12,
+  "answers_citing_visible_gold": 9,
+  "api_total_p95_ms_all": 797.341979992052,
+  "first_display_n_answered": 24,
+  "first_display_p95_ms_answered": 822.8344050061422,
+  "measurement": "Local FastAPI POST with real Ollama, warm model, distinct queries, fresh journal. First display is adapter timing, not browser paint."
+}
