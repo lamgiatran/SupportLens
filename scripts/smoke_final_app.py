@@ -92,18 +92,30 @@ def local_server(repo, data, out):
             thread.join(timeout=35)
 
 
-def ui_case(repo, group, case):
+def ui_case(repo, group, case, docs_transport):
     from streamlit.testing.v1 import AppTest
     mode = "docs_qa" if group.startswith("docs_") else "banking_triage"
     ui = AppTest.from_file(str(repo / "ui/app.py"), default_timeout=45).run()
     ui.radio(key="mode").set_value(mode).run()
     if mode == "docs_qa":
         ui.selectbox(key="retriever").set_value("R7").run()
+        available = any(widget.key == "stream_docs" for widget in ui.checkbox)
+        if docs_transport == "stream" and not available:
+            raise RuntimeError("The checkout does not offer the real Docs-QA stream")
+        if available:
+            ui.checkbox(key="stream_docs").set_value(docs_transport == "stream").run()
     if "prior" in case:
         # Fixture one prior turn in the browser session. The UI constructs and sends the real HTTP payload.
         ui.session_state["conversations"][mode]["history"] = [{"role": "user", "content": case["prior"]}]
     ui.text_area[0].input(case["question"]).run()
     next(b for b in ui.button if b.label == "Gửi câu hỏi").click().run()
+    if mode == "docs_qa" and docs_transport == "stream":
+        handle = ui.session_state["assist_stream"]
+        if handle is not None:
+            state = handle.wait(40)
+            if state.status != "complete":
+                raise RuntimeError(f"The live stream ended with {state.status}: {state.error}")
+            ui.run()
     if ui.exception:
         raise RuntimeError(str(ui.exception[0].message))
     record = ui.session_state["conversations"][mode]["latest"]
@@ -121,7 +133,8 @@ def ui_case(repo, group, case):
     else:
         passed = value.decision == "handoff" and not value.answer
     return {"passed": passed, "decision": value.decision, "reason": value.reason, "intent": value.predicted_intent,
-            "cited_documents": cited_docs, "cache": value.cache_status}
+            "cited_documents": cited_docs, "cache": value.cache_status, "request_id": value.request_id,
+            "version": value.artifact_version, "score": value.score, "score_method": value.score_method}
 
 
 def main():
@@ -130,6 +143,7 @@ def main():
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--test-python", type=Path, default=Path(sys.executable))
+    parser.add_argument("--docs-transport", choices=["json", "stream"], default="json")
     args = parser.parse_args()
     repo, data, output = (path.resolve() for path in (args.app_root, args.data, args.out))
     output.mkdir(exist_ok=False, parents=True)
@@ -140,7 +154,7 @@ def main():
         for group, rows in scenarios.items():
             for case in rows:
                 try:
-                    observation = ui_case(repo, group, case)
+                    observation = ui_case(repo, group, case, args.docs_transport)
                 except Exception as exc:
                     observation = {"passed": False, "error": f"{type(exc).__name__}: {exc}"}
                 cases.append({"id": case["id"], "group": group, "path": "Streamlit AppTest / HTTP / real local models",
@@ -149,6 +163,29 @@ def main():
             response = httpx.post(url + "/v1/assist", json={"mode": "docs_qa", "question": question})
             cases.append({"id": key, "group": "operations", "path": "local HTTP", "http": response.status_code,
                           "passed": response.status_code == 422})
+        h1_examples = []
+        if args.docs_transport == "stream":
+            fixture = repo / "artifacts/handoff50/selected/smoke_samples.jsonl"
+            for line in fixture.read_text(encoding="utf-8").splitlines():
+                example = json.loads(line)
+                expected = example["expected"]
+                group = "banking_id" if expected["decision"] == "accepted" else "banking_id_oos"
+                result = ui_case(repo, group, {**example["input"], "intent": expected["predicted_intent"]}, "stream")
+                match = all(result[k] == expected[v] for k, v in
+                            (("decision", "decision"), ("reason", "reason"), ("intent", "predicted_intent"),
+                             ("version", "artifact_version"), ("score_method", "score_method")))
+                h1_examples.append({"sample_id": example["sample_id"], "decision": result["decision"],
+                                    "matches": match and abs(result["score"] - expected["score"]) < 1e-5})
+    journal = [json.loads(line) for line in (output / "requests.private.jsonl").read_text(encoding="utf-8").splitlines()]
+    routes = {r["request_id"]: r["path"] for r in journal if r["method"] == "POST" and r["status_code"] == 200}
+    for case in cases:
+        if "request_id" in case:
+            expected_path = ("/v1/assist/stream" if args.docs_transport == "stream" and
+                             case["group"].startswith("docs_") else "/v1/assist")
+            actual = routes.get(case.pop("request_id"))
+            case["http_route"] = actual
+            if actual != expected_path:
+                case.update(passed=False, error=f"Expected {expected_path}, observed {actual}")
     if len(cases) != 40 or len({r["id"] for r in cases}) != 40:
         raise ValueError("Expected 40 distinct planned cases")
     head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
@@ -156,6 +193,7 @@ def main():
     summary = {"app_commit": head, "case_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
                "ui_sha256": hashlib.sha256((repo / "ui/app.py").read_bytes()).hexdigest(),
                "model_digest": health["docs_generator"]["model_digest"], "banking": health["banking_serving"],
+               "docs_transport": args.docs_transport, "packaged_h1_examples_outside_the_40": h1_examples,
                "scenario_count": len(cases), "passed": sum(r["passed"] for r in cases),
                "passed_by_group": dict(Counter(r["group"] for r in cases if r["passed"])),
                "count_by_group": dict(Counter(r["group"] for r in cases)), "cases": cases}

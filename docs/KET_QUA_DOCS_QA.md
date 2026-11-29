@@ -42,9 +42,11 @@ Tính trên toàn bộ 40 yêu cầu, 9/40 (22,5%) vừa nhận được câu tr
 
 Máy đo dùng Intel Core i9-14900HX, NVIDIA GeForce RTX 4080 Laptop GPU và Ollama 0.40.19. Bộ sinh mất 7,16 giây để khởi động và chạy làm nóng. Sau bước này, p95 thời gian xử lý trong API là 0,797 giây trên 40 yêu cầu, gồm cả các ca chuyển người. Với 24 câu được trả lời, p95 từ lúc bắt đầu bộ sinh đến phần chữ được phép hiển thị là 0,823 giây. Bộ sinh đợi kiểm tra mã trích dẫn rồi mới trả chữ. Hai phân vị dùng hai tập mẫu khác nhau. Có 27 lượt sinh trực tiếp, không có lượt phát lại. [Số liệu API](../runs/docs_qa/final_20261129/answers_metrics.json) · [Đối chiếu API với offline](../runs/docs_qa/final_20261129/verification.json)
 
-## 4. Kiểm tra ứng dụng local trước khi nhận bản UI cuối
+## 4. Kiểm tra ứng dụng local với giao diện stream của Tuấn
 
-Bản tích hợp cục bộ `621ffa4` ghép Docs-QA `9f3d581`, Banking `08672c1` và Course-77 `b8499ca`. Bộ kiểm tra dùng 40 tình huống soạn riêng. Trong đó 32 ca đi từ Streamlit AppTest qua HTTP thật đến R7/H1, hai ca gửi HTTP trực tiếp và sáu ca tái tạo lỗi hoặc trạng thái vận hành có kiểm soát. Cấu hình so khớp nguồn dựa trên tài liệu kỳ vọng đã ghi cho từng tình huống.
+Lâm lấy commit `3857ee9` từ nhánh `feat/tuan-docs-stream` của Tuấn và ghép cục bộ với Docs-QA `9f3d581`, Banking `08672c1` và Course-77 `b8499ca`. Bản đã thử mang mã `1582d7a`, Git tree `5d9110b2d7a76bcd146eed0724b3b07795a0de8c`. Toàn bộ 202 test của bản tích hợp chạy đạt. [Mã UI của Tuấn](https://github.com/lamgiatran/SupportLens/commit/3857ee9fe322d61f2fdbde08867b9eb891ac86cb)
+
+Bộ 40 kịch bản được soạn riêng trước khi chạy thử. Nhật ký HTTP xác nhận cả 20 ca Docs-QA đi từ Streamlit AppTest qua `POST /v1/assist/stream` đến R7. Cả 12 ca Banking qua `POST /v1/assist` đến H1. Hai ca rỗng và quá dài gửi HTTP trực tiếp, sáu ca còn lại tái tạo lỗi hoặc trạng thái vận hành có kiểm soát. Với Docs-QA, tài liệu kỳ vọng được ghi trước cho từng tình huống.
 
 | Tình huống | Đạt | Tiêu chí |
 |---|---:|---|
@@ -55,7 +57,9 @@ Bản tích hợp cục bộ `621ffa4` ghép Docs-QA `9f3d581`, Banking `08672c1
 | Banking ngoài miền ngân hàng | 2/2 | Chuyển người |
 | Vận hành | 8/8 | Kiểm tra đầu vào, timeout, thiếu model, trích dẫn, log, đổi chế độ và khởi động lại |
 
-Tổng cộng **32/40** tình huống đáp ứng tiêu chí. Trong năm ca Docs-QA còn lại, bốn ca trích tài liệu khác với tài liệu chỉ định. Ví dụ D11 trích một trang khác về sửa thông tin FAFSA. Ca D03 tìm được tài liệu nhưng bộ sinh thiếu mã nguồn, nên ứng dụng chỉ hiện bằng chứng. Với Banking, B01 và B04 bị chuyển dù dự đoán đúng ý định, còn B09 hỏi đóng tài khoản bị nhận nhầm thành hủy chuyển tiền. Tỷ lệ này phụ thuộc các tình huống do nhóm xây dựng. Lượt nghiệm thu UI stream cuối cùng sẽ gắn với commit Tuấn bàn giao ở #8. [Các tình huống và kết quả](../runs/docs_qa/final_20261129/smoke_preflight_metrics.json)
+Tổng cộng **32/40** tình huống đáp ứng tiêu chí. Trong năm ca Docs-QA còn lại, bốn ca trích tài liệu khác với tài liệu chỉ định. Ví dụ D11 trích một trang khác về sửa thông tin FAFSA. Ca D03 tìm được tài liệu nhưng bộ sinh thiếu mã trích dẫn, nên ứng dụng chỉ hiện bằng chứng. Với Banking, B01 và B04 bị chuyển dù dự đoán đúng ý định, còn B09 hỏi đóng tài khoản bị nhận nhầm thành hủy chuyển tiền. Cùng tám ca này đã trượt khi thử giao diện HTTP JSON trước đó. [Lượt chạy UI stream](../runs/docs_qa/final_20261129/smoke_stream_metrics.json) · [Lượt chạy UI JSON](../runs/docs_qa/final_20261129/smoke_preflight_metrics.json)
+
+Ngoài 40 kịch bản, hai ca mẫu H1 của Cầu trong gói model đều khớp qua UI về quyết định, nhãn, lý do, phiên bản, phương pháp và điểm trong dung sai 0,00001. Một ca được nhận và một ca chuyển người. Trên cấu hình đã khóa, `v2_checked` giữ phần chữ cho đến khi kiểm tra trích dẫn xong. Endpoint stream có thể gửi nguồn trước đó. Việc quan sát giao diện bằng AppTest và kiểm tra đường đi HTTP chưa đo thời gian trình duyệt vẽ chữ.
 
 ## 5. Chạy lại
 
@@ -67,8 +71,8 @@ python scripts/eval_docs_final.py --split heldout --stage retrieval --out runs/f
 python scripts/eval_docs_final.py --split heldout --stage answers --out runs/final-private/final_answers
 ```
 
-Bước dev tự đối chiếu bốn chỉ số strict của cả ba phương pháp với bản đã công bố. Bước held-out chỉ nạp model và ngưỡng đã khóa. Để chạy 40 tình huống ứng dụng, trỏ `--app-root` đến checkout chung có model H1, R7, UI và bộ test, rồi chạy lệnh bên dưới với Python đã cài các extra `dev,ui,banking`. Kết quả từng ca nằm trong `smoke_metrics.json`.
+Bước dev tự đối chiếu bốn chỉ số strict của cả ba phương pháp với bản đã công bố. Bước held-out chỉ nạp model và ngưỡng đã khóa. Để tái lập bản ứng dụng đã thử trong một checkout riêng, bắt đầu từ `9f3d581`, lần lượt ghép `08672c1`, `b8499ca` và `3857ee9`, rồi đối chiếu Git tree với mã ở mục 4. Từ checkout có bộ đánh giá, trỏ `--app-root` đến thư mục ứng dụng đó và `--data` đến dữ liệu đã chuẩn bị. Python cần các extra `dev,ui,banking`. Kết quả từng ca nằm trong `smoke_metrics.json`.
 
 ```powershell
-python scripts/smoke_final_app.py --app-root . --data data --out runs/final-private/app_check
+python scripts/smoke_final_app.py --app-root ../SupportLens-demo --data data --docs-transport stream --out runs/final-private/app_check
 ```

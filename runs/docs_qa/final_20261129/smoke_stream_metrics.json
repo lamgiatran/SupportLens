@@ -1,0 +1,618 @@
+{
+  "app_commit": "1582d7afed53f802a097863771c1a5274b4fdb8c",
+  "case_manifest_sha256": "7a6e7745c89409392cb1b7905bdaa46a669f364118fcd2eceacaeddeb86f3d85",
+  "ui_sha256": "bf3fc5ad0d9d1b160b3f81330f98bc4a6cb0361b8ce371990db9302b70ab22f7",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "banking": {
+    "state": "ready",
+    "is_mock": false,
+    "load_ms": 44966.76829998614,
+    "warmup_ms": 162.27629996137694,
+    "cold_start_ms": 45129.04999998864,
+    "error_type": null
+  },
+  "docs_transport": "stream",
+  "packaged_h1_examples_outside_the_40": [
+    {
+      "sample_id": "id/valid/52",
+      "decision": "accepted",
+      "matches": true
+    },
+    {
+      "sample_id": "id_oos/valid/0",
+      "decision": "handoff",
+      "matches": true
+    }
+  ],
+  "scenario_count": 40,
+  "passed": 32,
+  "passed_by_group": {
+    "banking_id": 4,
+    "banking_id_oos": 3,
+    "banking_ood": 2,
+    "docs_supported": 11,
+    "docs_unanswerable": 4,
+    "operations": 8
+  },
+  "count_by_group": {
+    "banking_id": 6,
+    "banking_id_oos": 4,
+    "banking_ood": 2,
+    "docs_supported": 16,
+    "docs_unanswerable": 4,
+    "operations": 8
+  },
+  "cases": [
+    {
+      "id": "B01",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "activate_my_card",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.6464676515761636,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B02",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "accepted",
+      "reason": "dev_gate_passed",
+      "intent": "card_linking",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.9984831869374449,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B03",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "accepted",
+      "reason": "dev_gate_passed",
+      "intent": "transaction_charged_twice",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.996053652646385,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B04",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "lost_or_stolen_phone",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.738229083352776,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B05",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "accepted",
+      "reason": "dev_gate_passed",
+      "intent": "change_pin",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.7743224869253933,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B06",
+      "group": "banking_id",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "accepted",
+      "reason": "dev_gate_passed",
+      "intent": "cancel_transfer",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.7936071919063687,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B07",
+      "group": "banking_id_oos",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "disposable_card_limits",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.2524404695106684,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B08",
+      "group": "banking_id_oos",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "transaction_charged_twice",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.22036801714558799,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B09",
+      "group": "banking_id_oos",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "accepted",
+      "reason": "dev_gate_passed",
+      "intent": "cancel_transfer",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.8160504362570065,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B10",
+      "group": "banking_id_oos",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "declined_cash_withdrawal",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.5133292016886017,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B11",
+      "group": "banking_ood",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "order_physical_card",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.2130437937420729,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "B12",
+      "group": "banking_ood",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "low_confidence_handoff",
+      "intent": "lost_or_stolen_phone",
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "handoff50-pkgc-h1-v1",
+      "score": 0.11449048516743267,
+      "score_method": "H1",
+      "http_route": "/v1/assist"
+    },
+    {
+      "id": "D01",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Appeal a TVB ticket conviction#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.7068292184413565,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D02",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Insurance lapses#3_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.2522842280188247,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D03",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "retrieved",
+      "reason": "generator_no_citation_fallback_to_evidence",
+      "intent": null,
+      "cited_documents": [],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.590900581747085,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D04",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Renew non-driver ID card#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.328087139360722,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D05",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Benefits Planner | Social Security Administration#2_0",
+        "How To Apply For Social Security Disability Benefits#1_0",
+        "How To Apply For Social Security Disability Benefits#3_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.3645418236970124,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D06",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Benefits Planner: Survivors | How You Apply | Social Security Administration#1_0",
+        "Benefits Planner: Survivors | If You Are The Survivor | Social Security Administration#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.3252295789703226,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D07",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Benefits Planner: Survivors | Planning For Your Survivors | Social Security Administration#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.525614772915696,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D08",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Direct Deposit | Social Security Administration#1_0",
+        "Direct Deposit | Social Security Administration#2_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.5871773609659634,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D09",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Lower or Suspend Student Loan Payments | Federal Student Aid#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.5452521683274356,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D10",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Parent PLUS Loans | Federal Student Aid#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.554641820590503,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D11",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": false,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "How to Correct or Update Your FAFSA® Application | Federal Student Aid#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.554641820590503,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D12",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "How to Renew Your FAFSA® Application | Federal Student Aid#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.5324725993604265,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D13",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "CHAMPVA Benefits | Veterans Affairs#1_0",
+        "Request Your Military Service Records | Veterans Affairs#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.4190106620804936,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D14",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Change Your VA Direct Deposit Information | Veterans Affairs#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.5871773609659634,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D15",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "Schedule And View VA Appointments Online | Veterans Affairs#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.4801591525853883,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D16",
+      "group": "docs_supported",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "intent": null,
+      "cited_documents": [
+        "VA Clothing Allowance | Veterans Affairs#1_0"
+      ],
+      "cache": "miss",
+      "version": "R7-chunk-19885a4a18eeaaa1+G-25d62dbba90da779",
+      "score": 3.5324725993604265,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D17",
+      "group": "docs_unanswerable",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "retrieval_below_dev_threshold",
+      "intent": null,
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "R7-chunk-19885a4a18eeaaa1",
+      "score": 2.6265582497718203,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D18",
+      "group": "docs_unanswerable",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "retrieval_below_dev_threshold",
+      "intent": null,
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "R7-chunk-19885a4a18eeaaa1",
+      "score": 2.4849434113245517,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D19",
+      "group": "docs_unanswerable",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "retrieval_below_dev_threshold",
+      "intent": null,
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "R7-chunk-19885a4a18eeaaa1",
+      "score": 2.0381530968788875,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "D20",
+      "group": "docs_unanswerable",
+      "path": "Streamlit AppTest / HTTP / real local models",
+      "passed": true,
+      "decision": "handoff",
+      "reason": "retrieval_below_dev_threshold",
+      "intent": null,
+      "cited_documents": [],
+      "cache": "not_used",
+      "version": "R7-chunk-19885a4a18eeaaa1",
+      "score": 2.290524587858715,
+      "score_method": "top1_boosted_margin_v1",
+      "http_route": "/v1/assist/stream"
+    },
+    {
+      "id": "O01",
+      "group": "operations",
+      "path": "local HTTP",
+      "http": 422,
+      "passed": true
+    },
+    {
+      "id": "O02",
+      "group": "operations",
+      "path": "local HTTP",
+      "http": 422,
+      "passed": true
+    },
+    {
+      "id": "O03",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_docs_generator.py::test_wall_deadline_cancels_a_stalled_read_and_journals_partial_only"
+    },
+    {
+      "id": "O04",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_contracts_api.py::test_missing_banking_model_returns_503"
+    },
+    {
+      "id": "O05",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_docs_generator.py::test_stream_done_overrides_partial_text_when_answer_is_rejected"
+    },
+    {
+      "id": "O06",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_fast_fixes.py::test_log_covers_unhandled_server_error_and_preserves_500"
+    },
+    {
+      "id": "O07",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_ui_workflow.py::test_blank_input_and_workspace_change_do_not_send_or_resume_mock"
+    },
+    {
+      "id": "O08",
+      "group": "operations",
+      "path": "controlled regression test",
+      "passed": true,
+      "test": "tests/test_docs_generator.py::test_journal_replay_requires_model_history_and_real_source_ids"
+    }
+  ]
+}
