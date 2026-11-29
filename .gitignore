@@ -29,6 +29,8 @@ runs/**
 !runs/**/risk_coverage.json
 !runs/**/error_analysis.md
 !runs/**/verification.json
+# The frozen evaluation keeps per-request records and journals on the evaluator's machine.
+runs/final-private/
 *.npz
 *.npy
 *.safetensors

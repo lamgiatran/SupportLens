@@ -1,0 +1,135 @@
+{
+  "split": "heldout",
+  "freeze": "https://github.com/lamgiatran/SupportLens/issues/14#issuecomment-7241987166",
+  "serving_commit": "9f3d581607102c2f9edc6d49569d2562c9778489",
+  "stage": "retrieval",
+  "valid_queries": 2214,
+  "invalid_inputs": 0,
+  "dialogues": 332,
+  "ranker": "R7-chunk-19885a4a18eeaaa1",
+  "methods": {
+    "R1": {
+      "strict": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.2822944896115628,
+        "hit_at_3": 0.4706413730803975,
+        "hit_at_5": 0.542457091237579,
+        "gold_recall_at_5": 0.5119692863595302,
+        "mrr_at_10": 0.39448620610544727
+      },
+      "lenient": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.2935862691960253,
+        "hit_at_3": 0.4823848238482385,
+        "hit_at_5": 0.5546522131887985,
+        "gold_recall_at_5": 0.5112917795844625,
+        "mrr_at_10": 0.40593714601167175
+      },
+      "gate": {
+        "threshold": 1.7201206380771543,
+        "accepted": 1539,
+        "coverage": 0.6951219512195121,
+        "labeled_accepted": 1539,
+        "errors_missing_strict_top3": 692,
+        "risk": 0.44964262508122155
+      }
+    },
+    "R3": {
+      "strict": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.26874435411020775,
+        "hit_at_3": 0.46883468834688347,
+        "hit_at_5": 0.5645889792231256,
+        "gold_recall_at_5": 0.532520325203252,
+        "mrr_at_10": 0.39473928535581654
+      },
+      "lenient": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.2786811201445348,
+        "hit_at_3": 0.48419150858175247,
+        "hit_at_5": 0.575880758807588,
+        "gold_recall_at_5": 0.5316169828364951,
+        "mrr_at_10": 0.40615437834272516
+      },
+      "gate": {
+        "threshold": 0.5961117744445801,
+        "accepted": 1592,
+        "coverage": 0.7190605239385727,
+        "labeled_accepted": 1592,
+        "errors_missing_strict_top3": 803,
+        "risk": 0.5043969849246231
+      }
+    },
+    "R7": {
+      "strict": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.34552845528455284,
+        "hit_at_3": 0.5654923215898826,
+        "hit_at_5": 0.6526648599819331,
+        "gold_recall_at_5": 0.6312104787714544,
+        "mrr_at_10": 0.4743364735234654
+      },
+      "lenient": {
+        "evaluated_queries_with_positive_gold": 2214,
+        "queries_without_positive_gold": 0,
+        "hit_at_1": 0.3545618789521229,
+        "hit_at_3": 0.5709123757904245,
+        "hit_at_5": 0.6553748870822041,
+        "gold_recall_at_5": 0.6266937669376694,
+        "mrr_at_10": 0.4813363014582526
+      },
+      "gate": {
+        "threshold": 2.9777157468279585,
+        "accepted": 1546,
+        "coverage": 0.6982836495031617,
+        "labeled_accepted": 1546,
+        "errors_missing_strict_top3": 546,
+        "risk": 0.35316946959896506
+      }
+    }
+  },
+  "paired_R7_minus_R3_strict_hit_at_3": {
+    "delta_left_minus_right": 0.0966576332429991,
+    "ci95": [
+      0.07764744766195272,
+      0.11541976567642494
+    ],
+    "unit": "dialogue",
+    "estimator": "query-weighted mean after cluster resampling",
+    "dialogues": 332,
+    "repeats": 2000,
+    "seed": 42
+  },
+  "strict_hit_at_3_by_domain": {
+    "dmv": {
+      "n": 574,
+      "R1": 0.5017421602787456,
+      "R3": 0.5069686411149826,
+      "R7": 0.6149825783972126
+    },
+    "ssa": {
+      "n": 571,
+      "R1": 0.3922942206654991,
+      "R3": 0.38003502626970226,
+      "R7": 0.46059544658493873
+    },
+    "studentaid": {
+      "n": 436,
+      "R1": 0.5114678899082569,
+      "R3": 0.5435779816513762,
+      "R7": 0.6261467889908257
+    },
+    "va": {
+      "n": 633,
+      "R1": 0.4849921011058452,
+      "R3": 0.4628751974723539,
+      "R7": 0.5734597156398105
+    }
+  },
+  "corpus_cache_id": "4810cff123c22b2fdcdf3bc0ca61b63c8837ac89da7a400f478e285e4b059ff2"
+}

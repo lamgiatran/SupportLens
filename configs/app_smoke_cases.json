@@ -1,0 +1,44 @@
+{
+  "docs_supported": [
+    {"id":"D01","domain":"dmv","document":"appeal a tvb ticket conviction","prior":"I was convicted by the Traffic Violations Bureau.","question":"How long do I have to appeal a TVB ticket conviction?"},
+    {"id":"D02","domain":"dmv","document":"your plates to the dmv","prior":"I will cancel my New York car insurance.","question":"Should I surrender my plates before ending the liability coverage?"},
+    {"id":"D03","domain":"dmv","document":"prepare for your road test","prior":"I have a New York learner permit.","question":"What course must I complete before taking the road test?"},
+    {"id":"D04","domain":"dmv","document":"renew non-driver id card","prior":"My New York non-driver ID expired.","question":"How long after it expires can I renew that non-driver ID?"},
+    {"id":"D05","domain":"ssa","document":"disability | how you apply","prior":"I am applying for Social Security disability benefits.","question":"When should I apply for disability benefits?"},
+    {"id":"D06","domain":"ssa","document":"survivors | how you apply","prior":"My relative received Social Security and has died.","question":"Can I report the death or apply for survivors benefits online?"},
+    {"id":"D07","domain":"ssa","document":"planning for your survivors","prior":"I am planning how my family would manage if I died.","question":"How does Social Security help my survivors if I have earned enough credits?"},
+    {"id":"D08","domain":"ssa","document":"direct deposit | social security","prior":"I receive a Social Security benefit payment.","question":"How can I change my direct deposit for that benefit payment?"},
+    {"id":"D09","domain":"studentaid","document":"student loan deferment","prior":"I am temporarily unable to make federal student loan payments.","question":"What happens to loan payments during a deferment?"},
+    {"id":"D10","domain":"studentaid","document":"parent plus loans","prior":"My child will be a dependent undergraduate.","question":"What education expenses can a Parent PLUS loan help pay for?"},
+    {"id":"D11","domain":"studentaid","document":"how to review and correct","prior":"I submitted my FAFSA form and found a mistake.","question":"How can I make a correction to the application?"},
+    {"id":"D12","domain":"studentaid","document":"how to renew","prior":"My FAFSA covered last academic year.","question":"Do I need to renew my FAFSA for the next academic year?"},
+    {"id":"D13","domain":"va","document":"request your military service records","prior":"I am a veteran and need a copy of my military service records.","question":"Where do I request a copy of my DD214 online?"},
+    {"id":"D14","domain":"va","document":"change your va direct deposit","prior":"My VA disability compensation goes to the wrong bank account.","question":"How can I change my VA direct deposit information?"},
+    {"id":"D15","domain":"va","document":"schedule and view va appointments","prior":"I get my health care at a VA facility.","question":"Can I schedule or view my VA appointments online?"},
+    {"id":"D16","domain":"va","document":"va clothing allowance","prior":"My prosthetic device damages my clothing.","question":"Is there a VA clothing allowance for this situation?"}
+  ],
+  "docs_unanswerable": [
+    {"id":"D17","question":"What is the serial number of the private bicycle I bought yesterday?"},
+    {"id":"D18","question":"What exact word did I write on a sheet of paper in my kitchen this morning?"},
+    {"id":"D19","question":"What password did I just choose for my fictional moonbase simulator?"},
+    {"id":"D20","question":"What was the final score of yesterday's match between my two imaginary chess teams?"}
+  ],
+  "banking_id": [
+    {"id":"B01","intent":"activate_my_card","question":"How do I activate my new bank card?"},
+    {"id":"B02","intent":"card_linking","question":"How do I link a new card to the app?"},
+    {"id":"B03","intent":"transaction_charged_twice","question":"The same card transaction was charged twice. Why did the merchant charge me twice?"},
+    {"id":"B04","intent":"lost_or_stolen_phone","question":"My phone was stolen. How do I keep my account safe?"},
+    {"id":"B05","intent":"change_pin","question":"How do I change my card PIN?"},
+    {"id":"B06","intent":"cancel_transfer","question":"How can I cancel a bank transfer I just sent?"}
+  ],
+  "banking_id_oos": [
+    {"id":"B07","intent":"age_limit","question":"How old must a customer be to open an account?"},
+    {"id":"B08","intent":"card_swallowed","question":"The cash machine swallowed my card and will not give it back."},
+    {"id":"B09","intent":"terminate_account","question":"I want to permanently close my account. How do I terminate it?"},
+    {"id":"B10","intent":"pin_blocked","question":"My card PIN is now blocked after too many tries. How do I unblock it?"}
+  ],
+  "banking_ood": [
+    {"id":"B11","question":"Which ingredients do I need to bake a chocolate sponge cake?"},
+    {"id":"B12","question":"What telescope would you recommend for seeing the rings of Saturn?"}
+  ]
+}
