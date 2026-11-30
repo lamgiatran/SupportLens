@@ -25,15 +25,15 @@ class MockStream:
 def start_mock(mode: str, question: str, scenario: str) -> MockStream:
     if mode not in {"docs_qa", "banking_triage"} or scenario not in {"complete", "error"}:
         raise ValueError("unsupported mock mode or scenario")
-    task = "hỏi tài liệu" if mode == "docs_qa" else "phân loại yêu cầu ngân hàng"
+    task = "document Q&A" if mode == "docs_qa" else "banking triage"
     text = (
-        f"Đây là nội dung giả lập cho màn hình {task}. "
-        "Từng phần văn bản được hiển thị dần để bạn kiểm tra trải nghiệm nhận phản hồi. "
-        f"Câu hỏi đang thử: “{question[:300]}”. "
-        "Bản demo này không gọi model, không tìm tài liệu và không đưa ra dự đoán thật. "
-        "Khi module được bàn giao, giao diện sẽ nhận nội dung từ stream thực tế. "
-        "Bạn có thể bấm Hủy stream trong lúc chạy hoặc chọn kịch bản Lỗi giữa chừng "
-        "để kiểm tra cách giao diện kết thúc phản hồi."
+        f"This is mock content for the {task} workspace. "
+        "Text appears in chunks so you can try the streaming experience. "
+        f"Demo question: “{question[:300]}”. "
+        "This demo does not call a model, retrieve documents, or make real predictions. "
+        "The Live API option connects to the real backend stream. "
+        "You can select Cancel stream while it runs or choose the Error midway scenario "
+        "to check how the interface handles the end of a response."
     )
     return MockStream(text=text, scenario=scenario)
 
