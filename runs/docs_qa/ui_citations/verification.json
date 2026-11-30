@@ -1,0 +1,22 @@
+{
+  "base": "50d43867e641ec5055e8165264fe8f62cb7879f8",
+  "driver": "Headless Chrome; real Streamlit UI, API R7 and Ollama v2_checked",
+  "prior": "I was convicted by the Traffic Violations Bureau.",
+  "question": "How long do I have to appeal a TVB ticket conviction?",
+  "before_click": {
+    "alias": "[S1]",
+    "href": "#source-1510d7ef1bab5026f0d4",
+    "target": "",
+    "source_hidden": true,
+    "answer_has_30_days": true
+  },
+  "after_click": {
+    "hash": "#source-1510d7ef1bab5026f0d4",
+    "source_visible": true,
+    "source_text": "[S1] · Appeal a TVB ticket conviction#1\nAppeal a TVB ticket conviction#1\nAppeal a TVB ticket conviction[1] \n\n\nYou can appeal a Traffic Violations Bureau (TVB) conviction online or by mail\nyou must file your appeal within 30 days of the date of conviction you must pay a $10 non refundable appeal fee for each conviction appealed within 30 days of the date of conviction 1 Your submission of an appeal online or by mail does not mean that your appeal has been accepted. The DMV Appeals Board must determine that your appeal meets legal requirements.\n\n\n\n\nOnline\n\n\n\n\nYou can appeal online if\nyou have been convicted in a NYS Traffic Violations Bureau TVB for a traffic offense the conviction occurred within the last 30 days 3 The traffic ticket must display the words \" Traffic Violations Bureau \" at the bottom. If it does not , you cannot file an appeal with the Department of Motor Vehicles. At the end of the transaction you will get a 3-digit Appeal Access number. You can use this later to check the status of your appeal. You can appeal one transaction conviction online at a time.\n\n\n\n\nYou will need\nthe TVB traffic\n\nMã nguồn: 74cfc6a09fd8fd1c2288 · Mã tài liệu: Appeal a TVB ticket conviction#1_0",
+    "source_top": 79.5625,
+    "source_id": "source-1510d7ef1bab5026f0d4"
+  },
+  "api_log_unchanged_on_click": true,
+  "passed": true
+}

@@ -183,6 +183,42 @@ def test_unloaded_retriever_is_explicit_and_not_submitted(ui):
     assert not calls and not app.exception
 
 
+def test_docs_question_precedes_collapsed_experiment_configuration(ui):
+    app, _ = ui
+    configuration = next(item for item in app.expander if item.label == "Cấu hình thử nghiệm")
+    assert not configuration.proto.expanded
+    assert configuration.radio(key="transport").value == "API thật"
+    assert configuration.checkbox(key="stream_docs").label == "Nhận câu trả lời theo stream"
+    children = list(app.main.children.values())
+    assert children.index(app.text_area[0]) < children.index(configuration)
+
+
+def test_answer_citation_opens_the_matching_passage_and_reset_removes_targets(ui, monkeypatch):
+    from supportlens.contracts import AssistResponse, Evidence, Latency
+    import supportlens.ui_client as client
+    app, _ = ui
+    evidence = [Evidence(evidence_id="other", doc_id="other-doc", domain="dmv", title="Other",
+                         text="A different passage.", score=1, unit="chunk"),
+                Evidence(evidence_id="appeal", doc_id="appeal-doc", domain="dmv", title="Appeal a TVB ticket conviction",
+                         text="You must file your appeal within 30 days of the date of conviction.",
+                         score=2, unit="chunk")]
+    value = AssistResponse(request_id="citation-test", mode="docs_qa", model_scope="multidoc2dial",
+                           artifact_version="R7-test", decision="answer", reason="generated_with_verified_citations",
+                           answer="You have 30 days [S2].", evidence=evidence, citations=["appeal"],
+                           latency=Latency(total_ms=1))
+    monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
+    app.text_area[0].input("How long do I have to appeal a TVB ticket conviction?").run()
+    button(app, "Gửi câu hỏi").click().run()
+    answer = next(item.value for item in app.markdown if "You have 30 days" in item.value)
+    panel = next(item.value for item in app.markdown if '<section id="source-' in item.value)
+    target = answer.split("](#", 1)[1].split(")", 1)[0]
+    assert f'id="{target}"' in panel and "within 30 days" in panel
+    assert "A different passage" not in panel
+    button(app, "＋ Hội thoại mới").click().run()
+    assert not any('<section id="source-' in item.value for item in app.markdown)
+    assert not app.exception
+
+
 def test_blank_input_and_workspace_change_do_not_send_or_resume_mock(ui):
     app, calls = ui
     button(app, "Gửi câu hỏi").click().run()

@@ -5,6 +5,7 @@ import os
 import streamlit as st
 
 from supportlens.ui_client import fetch_health, request_assist
+from supportlens.ui_citations import link_answer, source_panels
 from supportlens.ui_mock import advance_mock, cancel_mock, start_mock
 from supportlens.ui_stream import start_assist_stream
 
@@ -28,6 +29,17 @@ h1 { font-size: 2.65rem !important; }
 .sl-empty { padding: 2rem; border: 1px dashed #b8cbc1; border-radius: 14px;
     color: #50675d; background: #eef3ef; margin-top: 1rem; }
 .stButton > button[kind="primary"] { background: #14796e; border-color: #14796e; }
+.sl-citation-source { display: none; background: #fff; border: 1px solid #b8cbc1;
+    border-left: 4px solid #14796e; border-radius: 10px; padding: 1rem 1.25rem;
+    scroll-margin-top: 5rem; }
+.sl-citation-source:target { display: block; }
+.sl-citation-source:focus { outline: 2px solid #14796e; outline-offset: 2px; }
+.sl-citation-source h3 { font-size: 1.05rem; margin-top: 0; }
+.sl-citation-source .sl-source-passage { white-space: pre-wrap; margin: .75rem 0;
+    border-left: 2px solid #dce5e0; padding-left: .75rem; }
+.stApp .sl-source-passage, .stApp .sl-source-passage p {
+    color: #18333d; font-size: 1rem; line-height: 1.65; }
+.sl-citation-source .sl-source-meta { color: #50675d; font-size: .8rem; overflow-wrap: anywhere; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -76,6 +88,16 @@ def save_question(mode):
     st.session_state.question_drafts[mode] = st.session_state[f"question_{mode}"]
 
 
+def question_input(mode):
+    key = f"question_{mode}"
+    if key not in st.session_state:
+        st.session_state[key] = st.session_state.question_drafts[mode]
+    return st.text_area("Câu hỏi của bạn", key=key, max_chars=8000, height=110,
+                        on_change=save_question, args=(mode,),
+                        placeholder="Bạn muốn tìm thông tin gì trong tài liệu?" if mode == "docs_qa"
+                        else "My card payment was declined.")
+
+
 def handoff_reason(reason):
     # Only translate reasons defined by the backend. Preserve unknown reasons
     # rather than guessing why a model handed a request off.
@@ -107,13 +129,14 @@ def source_summary(value):
     return "; ".join(f"{item.title} ({item.evidence_id})" for item in sources)
 
 
-def render_sources(value):
+def render_sources(value, *, inline_preview=False):
     if value.mode != "docs_qa":
         return
-    render_source_list(value.evidence, value.citations if value.decision == "answer" else [])
+    render_source_list(value.evidence, value.citations if value.decision == "answer" else [],
+                       expand_cited=not inline_preview)
 
 
-def render_source_list(evidence, citations=()):
+def render_source_list(evidence, citations=(), *, expand_cited=True):
     st.subheader("Nguồn tài liệu")
     if not evidence:
         st.info("Không có đoạn tài liệu nguồn cho yêu cầu này.")
@@ -127,7 +150,7 @@ def render_source_list(evidence, citations=()):
     for index, item in enumerate(evidence, 1):
         usage = "Được trích dẫn" if item.evidence_id in cited else "Chỉ truy xuất"
         with st.expander(f"{index:02d} · {item.title} · {usage}",
-                         expanded=index == 1 or item.evidence_id in cited):
+                         expanded=expand_cited and (index == 1 or item.evidence_id in cited)):
             unit = "Đoạn văn" if item.unit == "chunk" else "Tài liệu"
             st.caption(f"Lĩnh vực: {item.domain} · Loại nguồn: {unit}")
             st.write(item.text)
@@ -136,6 +159,7 @@ def render_source_list(evidence, citations=()):
 
 
 def render_response(value):
+    links = []
     if value.decision == "retrieved":
         st.info("Đã tìm thấy tài liệu liên quan. " + handoff_reason(value.reason))
     elif value.decision == "handoff":
@@ -152,7 +176,11 @@ def render_response(value):
         st.caption(f"Điểm độ tin cậy ({value.score_method}): {value.score:.6f}")
     if value.decision == "answer" and value.answer:
         st.subheader("Câu trả lời")
-        st.write(value.answer)
+        answer, links = link_answer(value.answer, value.evidence, value.citations, value.request_id)
+        st.markdown(answer)
+        if links:
+            st.caption("Bấm mã trích dẫn trong câu trả lời để mở đoạn nguồn bên dưới.")
+            st.markdown(source_panels(links), unsafe_allow_html=True)
     a, b, c = st.columns(3)
     a.metric("Thời gian API", f"{value.latency.total_ms:.1f} ms")
     b.metric("Đoạn tài liệu" if value.mode == "docs_qa" else "Quyết định",
@@ -160,7 +188,7 @@ def render_response(value):
              ("Chấp nhận" if value.decision == "accepted" else "Chuyển hỗ trợ"))
     method = value.artifact_version.split("-", 1)[0]
     c.metric("Phương pháp", method if method in RETRIEVERS else value.score_method or "—")
-    render_sources(value)
+    render_sources(value, inline_preview=bool(links))
     with st.expander("Chi tiết phản hồi API"):
         st.caption("Thông tin phục vụ đối chiếu và kiểm tra tích hợp.")
         st.json(value.model_dump())
@@ -213,66 +241,64 @@ st.title(MODES[mode])
 st.write("Tra cứu tài liệu MultiDoc2Dial và xem các đoạn nguồn liên quan đến câu hỏi." if mode == "docs_qa"
          else "Nhận diện yêu cầu trong 50 nhóm ngân hàng được hỗ trợ hoặc chuyển người xử lý.")
 
-transport = st.radio("Cách nhận phản hồi", ["API thật", "Mock stream · Demo"], horizontal=True,
-                     key="transport")
-context = (mode, transport)
-if st.session_state.get("active_context") != context:
-    stop_real_stream()
-    st.session_state.mock_stream = None
-    st.session_state.active_context = context
-
 conversation = st.session_state.conversations[mode]
-is_mock = transport != "API thật"
+question = question_input(mode) if mode == "docs_qa" else None
+submit_slot = st.empty() if mode == "docs_qa" else None
+configuration = st.expander("Cấu hình thử nghiệm", expanded=False) if mode == "docs_qa" else st.container()
 retriever = "R1"
 score_method = "H1"
 use_stream = False
-if not is_mock:
-    if mode == "docs_qa":
-        available = health["docs_methods"] if health else None
-        methods = dict(RETRIEVERS)
-        if not available or "R7" not in available:
-            methods.pop("R7")
+with configuration:
+    transport = st.radio("Cách nhận phản hồi", ["API thật", "Mock stream · Demo"], horizontal=True,
+                         key="transport")
+    context = (mode, transport)
+    if st.session_state.get("active_context") != context:
+        stop_real_stream()
+        st.session_state.mock_stream = None
+        st.session_state.active_context = context
+    is_mock = transport != "API thật"
+    if not is_mock:
+        if mode == "docs_qa":
+            available = health["docs_methods"] if health else None
+            methods = dict(RETRIEVERS)
+            if not available or "R7" not in available:
+                methods.pop("R7")
 
-        def method_label(method):
-            suffix = " · chưa nạp" if available is not None and method not in available else ""
-            return f"{method} - {methods[method]}{suffix}"
+            def method_label(method):
+                suffix = " · chưa nạp" if available is not None and method not in available else ""
+                return f"{method} - {methods[method]}{suffix}"
 
-        retriever = st.selectbox("Cách tìm tài liệu", list(methods),
-                                 format_func=method_label, key="retriever")
-        if available is not None and retriever not in available:
-            st.warning(f"{retriever} chưa sẵn sàng. Chọn retriever đã nạp hoặc chuẩn bị encoder theo RUN_DENSE.md.")
-        use_history = st.checkbox("Gửi ngữ cảnh hội thoại trước đó", value=True, key="use_history")
-        use_stream = st.checkbox("Nhận câu trả lời theo stream", value=True, key="stream_docs")
-        st.caption("Lịch sử được giữ riêng trong phiên trình duyệt; API nhận tối đa 40 tin nhắn gần nhất.")
+            retriever = st.selectbox("Cách tìm tài liệu", list(methods),
+                                     format_func=method_label, key="retriever")
+            if available is not None and retriever not in available:
+                st.warning(f"{retriever} chưa sẵn sàng. Chọn retriever đã nạp hoặc chuẩn bị encoder theo RUN_DENSE.md.")
+            use_history = st.checkbox("Gửi ngữ cảnh hội thoại trước đó", value=True, key="use_history")
+            use_stream = st.checkbox("Nhận câu trả lời theo stream", value=True, key="stream_docs")
+            st.caption("Lịch sử được giữ riêng trong phiên trình duyệt; API nhận tối đa 40 tin nhắn gần nhất.")
+        else:
+            banking_methods = health.get("banking_methods", ["H1"]) if health else []
+            score_method = st.selectbox("Phương pháp độ tin cậy", banking_methods or ["H1"],
+                                        disabled=not banking_methods, key="score_method")
+            use_history = False
+            st.caption("Banking phân loại câu hỏi hiện tại, không dùng lịch sử hội thoại.")
+            if health is not None and not health["banking_model_ready"]:
+                st.info("Model Banking chưa được nạp. Gửi yêu cầu sẽ nhận thông báo thiếu model từ API; "
+                        "bạn cũng có thể chuyển sang Mock stream để thử giao diện.")
     else:
-        banking_methods = health.get("banking_methods", ["H1"]) if health else []
-        score_method = st.selectbox("Phương pháp độ tin cậy", banking_methods or ["H1"],
-                                    disabled=not banking_methods, key="score_method")
         use_history = False
-        st.caption("Banking phân loại câu hỏi hiện tại, không dùng lịch sử hội thoại.")
-        if health is not None and not health["banking_model_ready"]:
-            st.info("Model Banking chưa được nạp. Gửi yêu cầu sẽ nhận thông báo thiếu model từ API; "
-                    "bạn cũng có thể chuyển sang Mock stream để thử giao diện.")
-else:
-    use_history = False
-    st.warning("DEMO GIẢ LẬP · Không gọi API/model. Nội dung mẫu không phải câu trả lời hay dự đoán thật.")
-    scenario_label = st.selectbox("Kịch bản thử stream", ["Hoàn thành", "Lỗi giữa chừng"])
-    st.caption("Stream chạy dần từng phần. Dùng nút Hủy stream để thử dừng giữa chừng.")
+        st.warning("DEMO GIẢ LẬP · Không gọi API/model. Nội dung mẫu không phải câu trả lời hay dự đoán thật.")
+        scenario_label = st.selectbox("Kịch bản thử stream", ["Hoàn thành", "Lỗi giữa chừng"])
+        st.caption("Stream chạy dần từng phần. Dùng nút Hủy stream để thử dừng giữa chừng.")
 
-question_key = f"question_{mode}"
-if question_key not in st.session_state:
-    st.session_state[question_key] = st.session_state.question_drafts[mode]
-question = st.text_area("Câu hỏi của bạn", key=question_key, max_chars=8000, height=110,
-                        on_change=save_question, args=(mode,),
-                        placeholder="My insurance ended so what should I do?" if mode == "docs_qa"
-                        else "My card payment was declined.")
+if mode != "docs_qa":
+    question = question_input(mode)
 running = st.session_state.mock_stream is not None and st.session_state.mock_stream.status == "running"
 running = running or (st.session_state.assist_stream is not None
                       and st.session_state.assist_stream.snapshot().status == "running")
 unavailable = (not is_mock and mode == "docs_qa" and health is not None
                and retriever not in health["docs_methods"])
-submitted = st.button("Chạy mock stream" if is_mock else "Gửi câu hỏi", type="primary",
-                       disabled=running or unavailable)
+submitted = (submit_slot if submit_slot is not None else st).button(
+    "Chạy mock stream" if is_mock else "Gửi câu hỏi", type="primary", disabled=running or unavailable)
 
 if submitted and not question.strip():
     st.warning("Nhập câu hỏi trước khi gửi.")
