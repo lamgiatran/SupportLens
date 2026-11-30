@@ -149,7 +149,7 @@ def main():
     output.mkdir(exist_ok=False, parents=True)
     manifest = ROOT / "configs/app_smoke_cases.json"
     scenarios = json.loads(manifest.read_bytes())
-    cases = cold_fault_cases(repo, output, args.test_python.resolve())
+    cases = cold_fault_cases(repo, output, args.test_python.absolute())
     with local_server(repo, data, output) as (url, health):
         for group, rows in scenarios.items():
             for case in rows:

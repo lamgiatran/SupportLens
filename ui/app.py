@@ -33,7 +33,8 @@ h1 { font-size: 2.65rem !important; }
 
 API_URL = os.environ.get("SUPPORTLENS_API", "http://127.0.0.1:8000").rstrip("/")
 MODES = {"docs_qa": "Hỏi tài liệu", "banking_triage": "Yêu cầu ngân hàng"}
-RETRIEVERS = {"R1": "BM25 · Từ khóa", "R2": "Dense · Ngữ nghĩa", "R3": "Hybrid · Kết hợp"}
+RETRIEVERS = {"R1": "BM25 · Từ khóa", "R2": "Dense · Ngữ nghĩa", "R3": "Hybrid · Kết hợp",
+              "R7": "Xếp hạng đoạn theo hội thoại"}
 
 
 @st.cache_data(ttl=10, show_spinner=False)
@@ -229,8 +230,8 @@ if not is_mock:
     if mode == "docs_qa":
         available = health["docs_methods"] if health else None
         methods = dict(RETRIEVERS)
-        if available and "R7" in available:
-            methods["R7"] = "Xếp hạng đoạn theo hội thoại"
+        if not available or "R7" not in available:
+            methods.pop("R7")
 
         def method_label(method):
             suffix = " · chưa nạp" if available is not None and method not in available else ""
