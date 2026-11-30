@@ -24,7 +24,7 @@ def button(app, label):
 
 def submit(app, question):
     app.text_area[0].input(question).run(timeout=60)
-    button(app, "Gửi câu hỏi").click().run(timeout=60)
+    button(app, "Send question").click().run(timeout=60)
 
 
 def finish(app, *, cancel_partial=False):
@@ -38,11 +38,11 @@ def finish(app, *, cancel_partial=False):
             return observed
         app.run(timeout=60)
         observed["sources_before_done"] |= bool(app.session_state["assist_stream"] is not None and
-            any("Chỉ truy xuất" in item.label for item in app.expander))
+            any("Retrieved only" in item.label for item in app.expander))
         partial = any(item.value.strip() for item in app.text)
         observed["partial_content"] |= partial
-        if cancel_partial and partial and any(item.label == "Hủy stream" for item in app.button):
-            button(app, "Hủy stream").click().run(timeout=60)
+        if cancel_partial and partial and any(item.label == "Cancel stream" for item in app.button):
+            button(app, "Cancel stream").click().run(timeout=60)
             observed["cancel_requested"] = True
             return observed
         sleep(0.03)
@@ -75,7 +75,7 @@ def main():
                      and current["latest"].get("cancelled") is True and not app.text
                      and not current["history"])
         report["cancel"] = {"question": args.cancel_question, "passed": cancelled, **observations}
-        button(app, "＋ Hội thoại mới").click().run(timeout=60)
+        button(app, "＋ New conversation").click().run(timeout=60)
         report["reset_passed"] = (app.session_state["conversations"]["docs_qa"] == {
             "history": [], "records": [], "latest": None} and not app.text_area[0].value
             and app.session_state["assist_stream"] is None)
@@ -87,7 +87,7 @@ def main():
         value = latest["value"]
         answer_ok = (value.decision == "answer" and bool(value.answer) and bool(value.citations)
                      and any(value.answer in item.value for item in app.markdown)
-                     and any("Được trích dẫn" in item.label for item in app.expander)
+                     and any("Cited" in item.label for item in app.expander)
                      and not app.text)
         report["answer"] = {"question": args.question, "passed": answer_ok,
                             "response": value.model_dump(), **observations}

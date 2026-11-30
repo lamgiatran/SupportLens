@@ -16,6 +16,7 @@ và không thêm thư viện giao diện.
 - Giữ ô hỏi trước cấu hình; thu trạng thái dịch vụ và số liệu API vào mục mở rộng.
 - [S1] tiếp tục mở đúng đoạn nguồn ngay dưới câu trả lời. Đoạn dài có vùng cuộn.
 - Màn hình hẹp có sidebar thu gọn và khoảng cách tránh thanh công cụ phía trên.
+- Toàn bộ nhãn, thông báo, nguồn trích dẫn và nội dung demo trên giao diện đã chuyển sang tiếng Anh.
 
 ## Kiểm tra ngày 30/11/2026
 
@@ -41,8 +42,8 @@ vào bố cục, nguồn, reset và hai kết quả Banking. Không nghiệm thu
 ## Xem lại trên máy
 
 Mở [UI local](http://127.0.0.1:8515) khi hai tiến trình local còn chạy.
-Trong **Cấu hình thử nghiệm**, chọn **API thật** và **R7** để thử câu hỏi hạn kháng nghị.
-Bấm **[S1]** để đối chiếu căn cứ, rồi **Hội thoại mới** để kiểm tra reset.
+Trong **Experimental settings**, chọn **Live API** và **R7** để thử câu hỏi hạn kháng nghị.
+Bấm **[S1]** để đối chiếu căn cứ, rồi **＋ New conversation** để kiểm tra reset.
 
 Lệnh chạy lại UI với backend tương ứng đang hoạt động:
 

@@ -108,7 +108,7 @@ def ui_case(repo, group, case, docs_transport):
         # Fixture one prior turn in the browser session. The UI constructs and sends the real HTTP payload.
         ui.session_state["conversations"][mode]["history"] = [{"role": "user", "content": case["prior"]}]
     ui.text_area[0].input(case["question"]).run()
-    next(b for b in ui.button if b.label == "Gửi câu hỏi").click().run()
+    next(b for b in ui.button if b.label in {"Send question", "Gửi câu hỏi"}).click().run()
     if mode == "docs_qa" and docs_transport == "stream":
         handle = ui.session_state["assist_stream"]
         if handle is not None:

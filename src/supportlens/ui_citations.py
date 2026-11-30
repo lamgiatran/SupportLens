@@ -58,9 +58,9 @@ def source_panels(links):
         item = link.evidence
         panels.append(
             f'<section id="{link.anchor}" class="sl-citation-source" tabindex="-1" '
-            f'aria-label="Nguồn {escape(link.alias)}">'
+            f'aria-label="Source {escape(link.alias)}">'
             f'<h3>[{escape(link.alias)}] · {escape(item.title)}</h3>'
             f'<div class="sl-source-passage">{escape(item.text)}</div>'
-            f'<p class="sl-source-meta">Mã nguồn: {escape(item.evidence_id)} · Mã tài liệu: {escape(item.doc_id)}</p>'
+            f'<p class="sl-source-meta">Source ID: {escape(item.evidence_id)} · Document ID: {escape(item.doc_id)}</p>'
             '</section>')
     return "\n".join(panels)
