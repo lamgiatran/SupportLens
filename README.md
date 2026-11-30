@@ -63,10 +63,6 @@ Data split IDs, experiment configurations, metrics and manifests are kept with t
 
 The [experiment plan](docs/plan-v1.0.md) defines the data splits, model comparisons and evaluation procedure. Configuration and threshold selection use dev; held-out evaluation follows the final freeze.
 
-## AI Usage Disclosure
-
- [AI_USAGE.md](docs/AI_USAGE.md).
-
 ## Submission
 
 The final deliverables will include source code, a report, experiment outputs, run instructions and a demonstration. Complete the required LMS submission separately.
