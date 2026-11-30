@@ -69,4 +69,5 @@ def load_pipeline(*, artifact_dir: str | Path, local_files_only: bool = True) ->
         encoder,
         predict_from_embedding,
         expected_encoder_fingerprint=manifest["encoder_fingerprint"],
+        supported_methods=("H1",),
     )

@@ -22,6 +22,10 @@ def fetch_health(base_url: str) -> tuple[dict | None, str | None]:
             serving = value["banking_serving"]
             if not isinstance(serving, dict) or not isinstance(serving.get("is_mock"), bool):
                 return None, "Phản hồi /health không đúng cấu trúc SupportLens."
+        if "banking_methods" in value:
+            methods = value["banking_methods"]
+            if not isinstance(methods, list) or any(m not in ("H1", "H2", "H3", "H4") for m in methods):
+                return None, "Phản hồi /health không đúng cấu trúc SupportLens."
         return value, None
     except (httpx.HTTPError, ValueError, UnicodeDecodeError) as error:
         return None, f"Không đọc được trạng thái API: {error}"

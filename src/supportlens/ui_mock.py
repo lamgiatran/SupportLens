@@ -17,6 +17,8 @@ class MockStream:
 
     @property
     def visible(self) -> str:
+        if self.status == "cancelled":
+            return ""
         return self.text[:self.cursor]
 
 

@@ -29,6 +29,11 @@ class BankingRuntime:
     def ready(self):
         return self.state == "ready"
 
+    @property
+    def supported_methods(self):
+        # Legacy factories have only been exercised with H1 at startup.
+        return list(getattr(self.pipeline, "supported_methods", ("H1",))) if self.ready else []
+
     def snapshot(self):
         return {"state": self.state, "is_mock": self.is_mock,
                 "load_ms": self.load_ms, "warmup_ms": self.warmup_ms,

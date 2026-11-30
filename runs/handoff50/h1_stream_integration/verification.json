@@ -1,0 +1,326 @@
+{
+  "status": "pass",
+  "checked_at_utc": "2026-11-28T08:19:40.137666+00:00",
+  "api_url": "http://127.0.0.1:8010",
+  "score_tolerance": 1e-06,
+  "scope": "3 handoff samples; not a model accuracy or latency benchmark",
+  "standalone_startup": {
+    "state": "ready",
+    "is_mock": false,
+    "load_ms": 12254.92520001717,
+    "warmup_ms": 55.134200025349855,
+    "cold_start_ms": 12310.07640005555,
+    "error_type": null
+  },
+  "api_health": {
+    "status": "ok",
+    "docs_retrieval_ready": true,
+    "docs_methods": [
+      "R1"
+    ],
+    "docs_encoder_ready": null,
+    "cold_encoder_warmup_ms": [],
+    "docs_generator_ready": true,
+    "docs_generator": {
+      "state": "ready",
+      "model": "qwen2.5:3b",
+      "version": "G-9e467e2c950faf6b",
+      "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "error_type": null,
+      "warmup_ms": 11906.34989994578,
+      "deadline_seconds": 30.0,
+      "cache_entries": 0
+    },
+    "banking_model_ready": true,
+    "banking_methods": [
+      "H1"
+    ],
+    "banking_serving": {
+      "state": "ready",
+      "is_mock": false,
+      "load_ms": 9618.76189999748,
+      "warmup_ms": 77.02219998463988,
+      "cold_start_ms": 9695.791099919006,
+      "error_type": null
+    }
+  },
+  "api_readiness": {
+    "status": "ready",
+    "banking_serving": {
+      "state": "ready",
+      "is_mock": false,
+      "load_ms": 9618.76189999748,
+      "warmup_ms": 77.02219998463988,
+      "cold_start_ms": 9695.791099919006,
+      "error_type": null
+    }
+  },
+  "standalone_api": {
+    "status": "pass",
+    "method": "H1",
+    "score_tolerance": 1e-06,
+    "cases": [
+      {
+        "case": 1,
+        "question": "how do i link a new card in the app?",
+        "status": "pass",
+        "different_fields": [],
+        "standalone": {
+          "predicted_intent": "card_linking",
+          "score": 0.9988088073116715,
+          "decision": "accepted",
+          "reason": "dev_gate_passed",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        },
+        "api": {
+          "predicted_intent": "card_linking",
+          "score": 0.9988088073116715,
+          "decision": "accepted",
+          "reason": "dev_gate_passed",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        }
+      },
+      {
+        "case": 2,
+        "question": "who do i contact if there is a direct debit that i did not create.",
+        "status": "pass",
+        "different_fields": [],
+        "standalone": {
+          "predicted_intent": "direct_debit_payment_not_recognised",
+          "score": 0.9986621298810546,
+          "decision": "accepted",
+          "reason": "dev_gate_passed",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        },
+        "api": {
+          "predicted_intent": "direct_debit_payment_not_recognised",
+          "score": 0.9986621298810546,
+          "decision": "accepted",
+          "reason": "dev_gate_passed",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        }
+      },
+      {
+        "case": 3,
+        "question": "on what do you base your exchange rates?",
+        "status": "pass",
+        "different_fields": [],
+        "standalone": {
+          "predicted_intent": "card_payment_wrong_exchange_rate",
+          "score": 0.3239163347509523,
+          "decision": "handoff",
+          "reason": "low_confidence_handoff",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        },
+        "api": {
+          "predicted_intent": "card_payment_wrong_exchange_rate",
+          "score": 0.3239163347509523,
+          "decision": "handoff",
+          "reason": "low_confidence_handoff",
+          "artifact_version": "handoff50-lr-h1-v1",
+          "score_method": "H1"
+        }
+      }
+    ]
+  },
+  "unsupported_method": {
+    "http_status": 422,
+    "body": {
+      "detail": {
+        "code": "banking_method_not_supported",
+        "requested_method": "H2",
+        "supported_methods": [
+          "H1"
+        ],
+        "message": "Banking method H2 is not loaded; choose a supported method."
+      }
+    }
+  },
+  "ui_methods": [
+    "H1"
+  ],
+  "cases": [
+    {
+      "sample_id": "id/valid/52",
+      "question": "how do i link a new card in the app?",
+      "status": "pass",
+      "expected": {
+        "predicted_intent": "card_linking",
+        "score": 0.998808805945612,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "standalone": {
+        "predicted_intent": "card_linking",
+        "score": 0.9988088073116715,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "api": {
+        "predicted_intent": "card_linking",
+        "score": 0.9988088073116715,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "ui": {
+        "predicted_intent": "card_linking",
+        "score": 0.9988088073116715,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "different_fields": {
+        "standalone": [],
+        "api": [],
+        "ui": []
+      },
+      "ui_checks": {
+        "intent_visible": true,
+        "decision_visible": true,
+        "score_visible": true,
+        "handoff_reason_visible": true,
+        "no_document_sources": true,
+        "no_history_sent": true
+      }
+    },
+    {
+      "sample_id": "id/valid/640",
+      "question": "who do i contact if there is a direct debit that i did not create.",
+      "status": "pass",
+      "expected": {
+        "predicted_intent": "direct_debit_payment_not_recognised",
+        "score": 0.9986621306493438,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "standalone": {
+        "predicted_intent": "direct_debit_payment_not_recognised",
+        "score": 0.9986621298810546,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "api": {
+        "predicted_intent": "direct_debit_payment_not_recognised",
+        "score": 0.9986621298810546,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "ui": {
+        "predicted_intent": "direct_debit_payment_not_recognised",
+        "score": 0.9986621298810546,
+        "decision": "accepted",
+        "reason": "dev_gate_passed",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "different_fields": {
+        "standalone": [],
+        "api": [],
+        "ui": []
+      },
+      "ui_checks": {
+        "intent_visible": true,
+        "decision_visible": true,
+        "score_visible": true,
+        "handoff_reason_visible": true,
+        "no_document_sources": true,
+        "no_history_sent": true
+      }
+    },
+    {
+      "sample_id": "id_oos/valid/0",
+      "question": "on what do you base your exchange rates?",
+      "status": "pass",
+      "expected": {
+        "predicted_intent": "card_payment_wrong_exchange_rate",
+        "score": 0.3239162547770529,
+        "decision": "handoff",
+        "reason": "low_confidence_handoff",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "standalone": {
+        "predicted_intent": "card_payment_wrong_exchange_rate",
+        "score": 0.3239163347509523,
+        "decision": "handoff",
+        "reason": "low_confidence_handoff",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "api": {
+        "predicted_intent": "card_payment_wrong_exchange_rate",
+        "score": 0.3239163347509523,
+        "decision": "handoff",
+        "reason": "low_confidence_handoff",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "ui": {
+        "predicted_intent": "card_payment_wrong_exchange_rate",
+        "score": 0.3239163347509523,
+        "decision": "handoff",
+        "reason": "low_confidence_handoff",
+        "artifact_version": "handoff50-lr-h1-v1",
+        "score_method": "H1"
+      },
+      "different_fields": {
+        "standalone": [],
+        "api": [],
+        "ui": []
+      },
+      "ui_checks": {
+        "intent_visible": true,
+        "decision_visible": true,
+        "score_visible": true,
+        "handoff_reason_visible": true,
+        "no_document_sources": true,
+        "no_history_sent": true
+      }
+    }
+  ],
+  "ui_reset_passed": true,
+  "artifact_sha256": {
+    "head.joblib": "4db1af26ef9e6f7d916f396ca3170904997bb0ee3d83c520635385f5148fce0a",
+    "manifest.json": "9d7ad859c18507b4f4913dc4e30f79baf73db3fa3469641c7778e876af22debe",
+    "encoder_config.json": "f1245ae3144b1fa9be8aee949e0c30f2f17b869a2072b193a9b633b11c914cff",
+    "smoke_samples.jsonl": "66df9d8e5c0f204b42ca07aea8f511bc18d4b3c5917e7f0aa72c5bfe959dd8e3"
+  },
+  "encoder": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "max_seq_length": 256,
+    "dimension": 384,
+    "normalize_embeddings": true,
+    "text_policy": "strip_current_question_only_v1"
+  },
+  "runtime": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "scikit-learn": "1.8.0",
+      "sentence-transformers": "5.7.0",
+      "torch": "2.15.0",
+      "transformers": "5.24.1",
+      "streamlit": "1.67.0"
+    }
+  }
+}

@@ -216,7 +216,49 @@ preprocessing, H1 và threshold; không chỉnh output API để ép khớp.
 ## 7. Phạm vi nghiệm thu hiện tại
 
 T-01 serving được kiểm chứng bằng double offline: lifecycle/load lock,
-readiness/503, timing và request log. Chưa có kết quả với model H1 thật của Cầu;
-chốt phần tích hợp sau khi thực hiện bước 4–6. Một model được nạp một lần
+readiness/503, timing và request log. H1 thật của Cầu đã được đối chiếu ba ca
+qua pipeline độc lập, API và UI AppTest ngày 27/11/2026; xem
+[báo cáo nghiệm thu](VERIFICATION_BANKING_H1.md). Một model được nạp một lần
 **trong mỗi process**; nếu chạy nhiều worker thì mỗi worker có bản model riêng.
 Lệnh demo dùng một worker và không bật `--reload`.
+
+## 8. Nghiệm thu artifact H1 của Cầu trên main
+
+Artifact `handoff50-lr-h1-v1` có sẵn ở `artifacts/handoff50/h1/` trên main
+sau PR #4. Dùng nguyên head, encoder config và ngưỡng trong manifest; không
+train lại để đối chiếu ba câu bàn giao. Head được lưu bằng scikit-learn 1.8.0.
+
+Chuẩn bị thư viện và tải encoder đúng revision **trước khi chạy API**:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[banking,ui]" scikit-learn==1.8.0
+$env:HF_HOME = Join-Path (Get-Location) 'data/raw/huggingface'
+.\.venv\Scripts\python.exe scripts/prepare_banking_encoder.py
+```
+
+Đặt các biến này trong từng terminal chạy API hoặc kiểm tra:
+
+```powershell
+$env:HF_HOME = Join-Path (Get-Location) 'data/raw/huggingface'
+$env:HF_HUB_OFFLINE = '1'
+$env:SUPPORTLENS_BANKING_MODE = 'real'
+$env:SUPPORTLENS_BANKING_FACTORY = 'supportlens.banking_h1:load_pipeline'
+$env:SUPPORTLENS_BANKING_ARTIFACTS = 'artifacts/handoff50/h1'
+```
+
+Terminal API chạy Uvicorn như bước 5. Trong terminal kiểm tra, chạy:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_banking_h1.py --api http://127.0.0.1:8000
+```
+
+Script đối chiếu mẫu bàn giao với pipeline độc lập, API HTTP đang chạy và
+`ui/app.py` được điều khiển bằng Streamlit AppTest. Các request UI vẫn gọi
+API thật; không thay encoder, head hoặc HTTP bằng mock. Kiểm tra thêm chỉ
+chọn được H1, H2 trả 422 có mã `banking_method_not_supported`, lý do chuyển
+người hiển thị và reset xóa kết quả. JSON lưu ở
+`runs/handoff50/h1_acceptance/verification.json`, exit code 0 khi tất cả khớp.
+
+Đây là kiểm tra ba ca bàn giao, không phải số đo accuracy hoặc benchmark
+latency. Khi kiểm tra trực quan, chạy Streamlit như bước 2 rồi nhập đúng ba
+câu ở `smoke_samples.jsonl`; hai câu đầu phải chấp nhận, câu cuối chuyển người.
