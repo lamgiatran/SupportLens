@@ -1,0 +1,194 @@
+{
+  "status": "pass",
+  "checked_at_utc": "2026-11-28T08:19:42.118290+00:00",
+  "driver": "Streamlit AppTest; real UI, HTTP API, retrieval and Ollama",
+  "scope": "integration smoke; does not grade answer correctness or browser paint latency",
+  "health": {
+    "status": "ok",
+    "docs_retrieval_ready": true,
+    "docs_methods": [
+      "R1"
+    ],
+    "docs_encoder_ready": null,
+    "cold_encoder_warmup_ms": [],
+    "docs_generator_ready": true,
+    "docs_generator": {
+      "state": "ready",
+      "model": "qwen2.5:3b",
+      "version": "G-9e467e2c950faf6b",
+      "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "error_type": null,
+      "warmup_ms": 11906.34989994578,
+      "deadline_seconds": 30.0,
+      "cache_entries": 0
+    },
+    "banking_model_ready": true,
+    "banking_methods": [
+      "H1"
+    ],
+    "banking_serving": {
+      "state": "ready",
+      "is_mock": false,
+      "load_ms": 9618.76189999748,
+      "warmup_ms": 77.02219998463988,
+      "cold_start_ms": 9695.791099919006,
+      "error_type": null
+    }
+  },
+  "cancel": {
+    "question": "How do I renew my driver license online?",
+    "passed": true,
+    "sources_before_done": true,
+    "partial_content": true,
+    "cancel_requested": true
+  },
+  "reset_passed": true,
+  "answer": {
+    "question": "How do I change my address?",
+    "passed": true,
+    "response": {
+      "request_id": "de21a286-e9fd-45c0-b726-b336fbb10ed8",
+      "mode": "docs_qa",
+      "model_scope": "multidoc2dial",
+      "artifact_version": "R1-chunk-b3ba5da19294491c+G-9e467e2c950faf6b",
+      "decision": "answer",
+      "reason": "generated_with_verified_citations",
+      "answer": "You can change your address by logging in to your mySocial Security account. Select the My Profile link and then the Update Contact Information button. Enter your new address information and schedule the update as needed. [S1, S2]",
+      "predicted_intent": null,
+      "evidence": [
+        {
+          "evidence_id": "374debda139827f80604",
+          "doc_id": "Change of Address| Social Security Administration#1_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#1",
+          "text": "Change of Address| Social Security Administration#1\nChange of Address \n\n\nChange your Address and Telephone number online \nAre you moving, currently receiving benefits or enrolled in Medicare and want to know how to change your address? You can change and update your information anytime, anywhere by logging in to or creating a free my Social Security account. \n\nHow to change your address? \nIf you get Social Security benefits retirement, survivors, or disability , you can update your contact information in a safe, quick, and convenient way by following these five steps : Log in to my Social Security. Select the My Profile link on the right side of the screen. Select the Update Contact Information button and enter your address information. Select when would you like to schedule the update, then select Next. Review and verify your information , select Submit. This service is not currently available to people who receive Supplemental Security Income SSI or do not have a U.S. mailing address. However , if you are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to",
+          "score": 13.426678081542805,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "bd3555d7bb74aee51e12",
+          "doc_id": "Change of Address| Social Security Administration#2_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#2",
+          "text": "Change of Address| Social Security Administration#2\nChange your Address and Telephone number online \nAre you moving, currently receiving benefits or enrolled in Medicare and want to know how to change your address? You can change and update your information anytime, anywhere by logging in to or creating a free my Social Security account. \n\nHow to change your address? \nIf you get Social Security benefits retirement, survivors, or disability , you can update your contact information in a safe, quick, and convenient way by following these five steps : Log in to my Social Security. Select the My Profile link on the right side of the screen. Select the Update Contact Information button and enter your address information. Select when would you like to schedule the update, then select Next. Review and verify your information , select Submit. This service is not currently available to people who receive Supplemental Security Income SSI or do not have a U.S. mailing address. However , if you are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to your mySo",
+          "score": 13.153770473468246,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "d5357549232bcdc64eef",
+          "doc_id": "View Your VA Payment History | Veterans Affairs#1_0",
+          "domain": "va",
+          "title": "View Your VA Payment History | Veterans Affairs#1",
+          "text": "View Your VA Payment History | Veterans Affairs#1\nand Indemnity Compensation DIC \n\nWhen can I expect my first disability compensation payment? \nIf your decision notice shows at least a 10% disability rating , you ll get your first payment within 15 days. If you don t get a payment within 15 days , please call the Veterans Help Line at 800 - 827 - 1000 TTY : 800 - 829 - 4833. We re here Monday through Friday , 8:00 a.m. to 9:00 p.m. ET. \n\nWhat should I do if I need to change my direct deposit or contact information? \n\n\nChange your information in either of these ways \nChange your information online , or Contact your nearest VA regional benefit office or eligibility office \n\nChange your address through your VA.gov profile \nYou can sign in to VA.gov and change your address and other contact information in your VA.gov profile. This will update your information across disability compensation, pension benefits, claims and appeals, Vocational Rehabilitation & Employment VR&E, and VA health care. Find out how to change your address on",
+          "score": 12.702509300363804,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "e35de7ad9083b887f6c2",
+          "doc_id": "Change of Address| Social Security Administration#2_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#2",
+          "text": "Change of Address| Social Security Administration#2\nyou are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to your mySocial Security account and update your information \nAlready have a my Social Security Account? Sign In to your account below and go to My Profile tab to change and update your contact information. Don't have a my Social Security Account? Creating a free my Social Security account takes less than 10 minutes, lets you change and update your information and gives you access to many other online services. \n\nStill have questions? \nIf you have questions or need help understanding how to change your address and telephone number online , call our toll - free number a 1 - 800 - 772 - 1213 or visit your Social Security office. If you are deaf or hard of hearing , call our toll - free TTY number , 1 - 800 - 325 - 0778, between7 a.m. and 7 p.m. Monday through Friday.",
+          "score": 11.570968663397965,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "7e62e77ba8125404f1c1",
+          "doc_id": "Change Your VA Direct Deposit Information | Veterans Affairs#1_0",
+          "domain": "va",
+          "title": "Change Your VA Direct Deposit Information | Veterans Affairs#1",
+          "text": "Change Your VA Direct Deposit Information | Veterans Affairs#1\ngov profile \nYou can sign in to VA.gov and change your address or other contact information in your VA.gov profile. This will update your information across disability compensation, pension benefits, claims and appeals, Vocational Rehabilitation & Employment VR&E, and VA health care. Find out how to change your address on file with VA \n\nShould I contact VA if I have other changes to my information? \nYes. It s important to update your information with us if you change your marital status, have a baby, adopt a child, or experience any other life change that could affect your rating or payment. \n\nIf you move or change your mailing address \nMake sure to update your contact information so we send information about your benefits and services as well as any prescriptions, lab test results, or appointment reminders you may need to the right location. You can change your address and other contact information in your VA.gov profile. This will update your contact information across disability compensation, pension benefits, claims and appeals, Vocational Rehabilitation and Employment VR&E,",
+          "score": 11.549030111119503,
+          "unit": "chunk"
+        }
+      ],
+      "citations": [
+        "374debda139827f80604",
+        "bd3555d7bb74aee51e12"
+      ],
+      "score": 2.2377796802571344,
+      "score_method": "bm25_top1_per_term_v1",
+      "cache_status": "miss",
+      "latency": {
+        "total_ms": 9812.615499948151,
+        "retrieve_ms": 4.34560002759099,
+        "classify_ms": null,
+        "generate_ms": 9800.179000012577,
+        "ttft_ms": 3832.251099986024
+      }
+    },
+    "sources_before_done": true,
+    "partial_content": true
+  },
+  "fallback": {
+    "passed": true,
+    "response": {
+      "request_id": "d40a40ac-49ef-4f3b-9e9e-243ed7ce3b1c",
+      "mode": "docs_qa",
+      "model_scope": "multidoc2dial",
+      "artifact_version": "R1-chunk-b3ba5da19294491c+G-9e467e2c950faf6b",
+      "decision": "handoff",
+      "reason": "generator_insufficient_evidence",
+      "answer": null,
+      "predicted_intent": null,
+      "evidence": [
+        {
+          "evidence_id": "374debda139827f80604",
+          "doc_id": "Change of Address| Social Security Administration#1_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#1",
+          "text": "Change of Address| Social Security Administration#1\nChange of Address \n\n\nChange your Address and Telephone number online \nAre you moving, currently receiving benefits or enrolled in Medicare and want to know how to change your address? You can change and update your information anytime, anywhere by logging in to or creating a free my Social Security account. \n\nHow to change your address? \nIf you get Social Security benefits retirement, survivors, or disability , you can update your contact information in a safe, quick, and convenient way by following these five steps : Log in to my Social Security. Select the My Profile link on the right side of the screen. Select the Update Contact Information button and enter your address information. Select when would you like to schedule the update, then select Next. Review and verify your information , select Submit. This service is not currently available to people who receive Supplemental Security Income SSI or do not have a U.S. mailing address. However , if you are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to",
+          "score": 123.87205968070764,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "bd3555d7bb74aee51e12",
+          "doc_id": "Change of Address| Social Security Administration#2_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#2",
+          "text": "Change of Address| Social Security Administration#2\nChange your Address and Telephone number online \nAre you moving, currently receiving benefits or enrolled in Medicare and want to know how to change your address? You can change and update your information anytime, anywhere by logging in to or creating a free my Social Security account. \n\nHow to change your address? \nIf you get Social Security benefits retirement, survivors, or disability , you can update your contact information in a safe, quick, and convenient way by following these five steps : Log in to my Social Security. Select the My Profile link on the right side of the screen. Select the Update Contact Information button and enter your address information. Select when would you like to schedule the update, then select Next. Review and verify your information , select Submit. This service is not currently available to people who receive Supplemental Security Income SSI or do not have a U.S. mailing address. However , if you are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to your mySo",
+          "score": 123.52937608021168,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "e35de7ad9083b887f6c2",
+          "doc_id": "Change of Address| Social Security Administration#2_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#2",
+          "text": "Change of Address| Social Security Administration#2\nyou are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to your mySocial Security account and update your information \nAlready have a my Social Security Account? Sign In to your account below and go to My Profile tab to change and update your contact information. Don't have a my Social Security Account? Creating a free my Social Security account takes less than 10 minutes, lets you change and update your information and gives you access to many other online services. \n\nStill have questions? \nIf you have questions or need help understanding how to change your address and telephone number online , call our toll - free number a 1 - 800 - 772 - 1213 or visit your Social Security office. If you are deaf or hard of hearing , call our toll - free TTY number , 1 - 800 - 325 - 0778, between7 a.m. and 7 p.m. Monday through Friday.",
+          "score": 94.31715202525609,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "4da605f733d11513aef2",
+          "doc_id": "Change of Address| Social Security Administration#1_0",
+          "domain": "ssa",
+          "title": "Change of Address| Social Security Administration#1",
+          "text": "Change of Address| Social Security Administration#1\nHowever , if you are receiving SSI , you can easily check your address we have on record via the My Profile Tab on my Social Security. \n\nSign in to your mySocial Security account and update your information \nAlready have a my Social Security Account? Sign In to your account below and go to My Profile tab to change and update your contact information. Don't have a my Social Security Account? Creating a free my Social Security account takes less than 10 minutes, lets you change and update your information and gives you access to many other online services. \n\nStill have questions? \nIf you have questions or need help understanding how to change your address and telephone number online , call our toll - free number a 1 - 800 - 772 - 1213 or visit your Social Security office. If you are deaf or hard of hearing , call our toll - free TTY number , 1 - 800 - 325 - 0778, between7 a.m. and 7 p.m. Monday through Friday.",
+          "score": 94.05143777577472,
+          "unit": "chunk"
+        },
+        {
+          "evidence_id": "7e62e77ba8125404f1c1",
+          "doc_id": "Change Your VA Direct Deposit Information | Veterans Affairs#1_0",
+          "domain": "va",
+          "title": "Change Your VA Direct Deposit Information | Veterans Affairs#1",
+          "text": "Change Your VA Direct Deposit Information | Veterans Affairs#1\ngov profile \nYou can sign in to VA.gov and change your address or other contact information in your VA.gov profile. This will update your information across disability compensation, pension benefits, claims and appeals, Vocational Rehabilitation & Employment VR&E, and VA health care. Find out how to change your address on file with VA \n\nShould I contact VA if I have other changes to my information? \nYes. It s important to update your information with us if you change your marital status, have a baby, adopt a child, or experience any other life change that could affect your rating or payment. \n\nIf you move or change your mailing address \nMake sure to update your contact information so we send information about your benefits and services as well as any prescriptions, lab test results, or appointment reminders you may need to the right location. You can change your address and other contact information in your VA.gov profile. This will update your contact information across disability compensation, pension benefits, claims and appeals, Vocational Rehabilitation and Employment VR&E,",
+          "score": 88.80422682959657,
+          "unit": "chunk"
+        }
+      ],
+      "citations": [],
+      "score": 2.3821549938597624,
+      "score_method": "bm25_top1_per_term_v1",
+      "cache_status": "miss",
+      "latency": {
+        "total_ms": 3145.909500075504,
+        "retrieve_ms": 25.241299998015165,
+        "classify_ms": null,
+        "generate_ms": 3112.1443000156432,
+        "ttft_ms": 1489.3254999769852
+      }
+    }
+  }
+}

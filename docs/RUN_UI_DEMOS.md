@@ -1,5 +1,8 @@
 # Chạy local và review 3 demo UI (T-02)
 
+Đây là hướng dẫn snapshot T-02 với mock stream. Bản tích hợp stream thật từ
+PR #5 dùng [RUN_TUAN_STREAM.md](RUN_TUAN_STREAM.md).
+
 Hướng dẫn cho nhánh `feat/tuan-ui-mock-stream`. Mở các terminal PowerShell tại
 thư mục `SupportLens` (máy hiện tại: `D:\261\NLP\BTL\SupportLens`). Dùng Python
 3.11 trở lên. Ba demo gồm Docs-QA thật, Banking thiếu model và mock stream.
@@ -70,7 +73,12 @@ Với cấu hình trên, health cần có `docs_methods: ["R1"]`,
 1. Chọn **Hỏi tài liệu** ở sidebar, **API thật** ở phần cách nhận phản hồi.
 2. Chọn **R1 — BM25 · Từ khóa**. Giữ **Gửi ngữ cảnh hội thoại trước đó** bật.
 3. Nhập `My insurance ended so what should I do?`, bấm **Gửi câu hỏi**.
-4. Xem **Tài liệu tham khảo**, mở một đoạn nguồn và **Chi tiết phản hồi API**.
+4. Xem **Nguồn tài liệu**: title, nội dung, lĩnh vực, mã tài liệu/mã nguồn và
+   loại nguồn. Nhãn **Chỉ truy xuất** phân biệt với **Được trích dẫn** khi có
+   câu trả lời thật. Điểm truy xuất không phải xác suất câu trả lời đúng.
+   Khi trạng thái là chuyển người, **Lý do chuyển người** hiện ngay trên màn
+   hình; vẫn xem được nguồn tìm thấy nếu có. Nếu không có evidence, UI thông
+   báo không có đoạn tài liệu nguồn. JSON gốc ở **Chi tiết phản hồi API**.
 5. Nhập tiếp `What should I do next?`, gửi và mở **Request đã gửi**: `history`
    cần chứa câu hỏi đầu. Các đoạn truy xuất không được ghi thành câu trả lời
    assistant trong history.
@@ -133,7 +141,7 @@ Phải thấy cảnh báo **DEMO GIẢ LẬP**. Nhập câu hỏi bất kỳ, ch
 |---|---|
 | Chọn **Hoàn thành**, bấm **Chạy mock stream** và chờ hết | Văn bản xuất hiện dần, thanh tiến trình đầy, báo **Mock stream đã hoàn thành.**, sự kiện `done`. |
 | Chọn **Lỗi giữa chừng**, bấm chạy và chờ | Dừng khoảng giữa nội dung, báo **Lỗi giả lập giữa chừng**, ghi rõ nội dung chưa hoàn tất, sự kiện `error`. |
-| Chọn **Hoàn thành**, bấm chạy rồi bấm **Hủy stream** khi đang chạy | Văn bản ngừng tăng, báo **Đã hủy mock stream**, ghi rõ nội dung chưa hoàn tất, sự kiện `cancelled`. |
+| Chọn **Hoàn thành**, bấm chạy rồi bấm **Hủy stream** khi đang chạy | Xóa chữ tạm đang hiện, báo **Đã hủy mock stream**, sự kiện `cancelled`; chữ không xuất hiện lại ở lượt cập nhật sau. |
 
 Mỗi lượt đều có thể chạy lại sau khi kết thúc. Bấm **＋ Hội thoại mới** để xóa
 câu hỏi và mock hiện tại; đổi chế độ làm việc cũng dừng và xóa mock đang chạy.

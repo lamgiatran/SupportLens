@@ -96,11 +96,15 @@ class BankingPrediction:
 class BankingPipeline:
     def __init__(self, encoder: BankingEncoder,
                  predict_from_embedding: Callable[..., BankingPrediction], *,
-                 expected_encoder_fingerprint: str):
+                 expected_encoder_fingerprint: str,
+                 supported_methods: Sequence[str] = ("H1", "H2", "H3", "H4")):
         if expected_encoder_fingerprint != encoder.config.fingerprint:
             raise ValueError("head and live encoder do not match")
+        if not supported_methods or any(m not in {"H1", "H2", "H3", "H4"} for m in supported_methods):
+            raise ValueError("declare valid supported confidence methods")
         self.encoder = encoder
         self.predict_from_embedding = predict_from_embedding
+        self.supported_methods = tuple(dict.fromkeys(supported_methods))
 
     def load(self):
         """Eager serving load. Cache-building encode() keeps its own download policy."""
@@ -114,4 +118,6 @@ class BankingPipeline:
     def predict(self, question: str, *, method: str = "H1") -> BankingPrediction:
         if method not in {"H1", "H2", "H3", "H4"}:
             raise ValueError("unknown confidence method")
+        if method not in self.supported_methods:
+            raise ValueError(f"Banking pipeline only supports {self.supported_methods}; got {method!r}")
         return self.predict_from_embedding(self.encode([question])[0], method=method)

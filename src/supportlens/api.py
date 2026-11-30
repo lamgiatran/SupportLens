@@ -68,6 +68,7 @@ def create_app(retriever=None, docs_gate: Gate | None = None,
                 "docs_generator_ready": bool(generator is not None and generator.ready),
                 "docs_generator": generator.snapshot() if generator is not None else {"state": "disabled"},
                 "banking_model_ready": runtime.ready,
+                "banking_methods": runtime.supported_methods,
                 "banking_serving": runtime.snapshot()}
 
     @app.get("/ready/banking")
@@ -89,6 +90,14 @@ def create_app(retriever=None, docs_gate: Gate | None = None,
                        else "Banking is not ready; check startup logs and restart after fixing the model configuration.")
             raise HTTPException(503, detail={"code": code, "message": message},
                                 headers={"X-Request-ID": request_id})
+        if request.score_method not in runtime.supported_methods:
+            code = "banking_method_not_supported"
+            http_request.state.response_record.update(error_code=code, banking_state=runtime.state)
+            raise HTTPException(422, detail={
+                "code": code, "requested_method": request.score_method,
+                "supported_methods": runtime.supported_methods,
+                "message": f"Banking method {request.score_method} is not loaded; choose a supported method."},
+                headers={"X-Request-ID": request_id})
         result = runtime.pipeline.predict(request.question, method=request.score_method)
         elapsed = (perf_counter() - start) * 1000
         response = AssistResponse(
