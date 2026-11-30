@@ -1,6 +1,7 @@
 """SupportLens UI: real API responses and local stream demos stay separate."""
 
 import os
+from pathlib import Path
 
 import streamlit as st
 
@@ -10,38 +11,9 @@ from supportlens.ui_mock import advance_mock, cancel_mock, start_mock
 from supportlens.ui_stream import start_assist_stream
 
 
-st.set_page_config(page_title="SupportLens · Không gian hỗ trợ", page_icon="📖", layout="wide")
-st.markdown("""
-<style>
-:root { --sl-ink: #18333d; --sl-teal: #14796e; }
-.stApp { background: #f5f7f6; color: #18333d; }
-[data-testid="stSidebar"] { background: #eaf0ed; border-right: 1px solid #d9e3de; }
-.block-container { max-width: 1160px; padding-top: 2.4rem; padding-bottom: 3rem; }
-h1, h2, h3 { color: var(--sl-ink); letter-spacing: -.035em; }
-h1 { font-size: 2.65rem !important; }
-[data-testid="stMetric"] { background: white; border: 1px solid #dce5e0;
-    border-radius: 12px; padding: 14px 18px; }
-[data-testid="stMetricValue"] { font-size: 1.55rem; color: var(--sl-ink); }
-[data-testid="stExpander"] { background: white; border-radius: 10px; }
-.sl-wordmark { font-size: 1.65rem; font-weight: 750; color: #18333d; letter-spacing: -.06em; }
-.sl-kicker { color: #14796e; font-size: .74rem; font-weight: 700; letter-spacing: .16em;
-    text-transform: uppercase; margin-bottom: .5rem; }
-.sl-empty { padding: 2rem; border: 1px dashed #b8cbc1; border-radius: 14px;
-    color: #50675d; background: #eef3ef; margin-top: 1rem; }
-.stButton > button[kind="primary"] { background: #14796e; border-color: #14796e; }
-.sl-citation-source { display: none; background: #fff; border: 1px solid #b8cbc1;
-    border-left: 4px solid #14796e; border-radius: 10px; padding: 1rem 1.25rem;
-    scroll-margin-top: 5rem; }
-.sl-citation-source:target { display: block; }
-.sl-citation-source:focus { outline: 2px solid #14796e; outline-offset: 2px; }
-.sl-citation-source h3 { font-size: 1.05rem; margin-top: 0; }
-.sl-citation-source .sl-source-passage { white-space: pre-wrap; margin: .75rem 0;
-    border-left: 2px solid #dce5e0; padding-left: .75rem; }
-.stApp .sl-source-passage, .stApp .sl-source-passage p {
-    color: #18333d; font-size: 1rem; line-height: 1.65; }
-.sl-citation-source .sl-source-meta { color: #50675d; font-size: .8rem; overflow-wrap: anywhere; }
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="SupportLens · Tra cứu tài liệu", layout="wide")
+st.markdown("<style>" + Path(__file__).with_name("workspace.css").read_text(encoding="utf-8") + "</style>",
+            unsafe_allow_html=True)
 
 API_URL = os.environ.get("SUPPORTLENS_API", "http://127.0.0.1:8000").rstrip("/")
 MODES = {"docs_qa": "Hỏi tài liệu", "banking_triage": "Yêu cầu ngân hàng"}
@@ -168,7 +140,7 @@ def render_response(value):
     elif value.decision == "accepted":
         st.success("Yêu cầu đã được nhận diện và chấp nhận xử lý.")
     else:
-        st.success("Đã nhận câu trả lời có nguồn.")
+        st.caption("Đã nhận câu trả lời có nguồn.")
     if value.predicted_intent:
         st.subheader("Nhóm đề xuất · Chưa chấp nhận" if value.decision == "handoff" else "Nhóm yêu cầu")
         st.write(value.predicted_intent)
@@ -181,15 +153,15 @@ def render_response(value):
         if links:
             st.caption("Bấm mã trích dẫn trong câu trả lời để mở đoạn nguồn bên dưới.")
             st.markdown(source_panels(links), unsafe_allow_html=True)
-    a, b, c = st.columns(3)
-    a.metric("Thời gian API", f"{value.latency.total_ms:.1f} ms")
-    b.metric("Đoạn tài liệu" if value.mode == "docs_qa" else "Quyết định",
-             str(len(value.evidence)) if value.mode == "docs_qa" else
-             ("Chấp nhận" if value.decision == "accepted" else "Chuyển hỗ trợ"))
-    method = value.artifact_version.split("-", 1)[0]
-    c.metric("Phương pháp", method if method in RETRIEVERS else value.score_method or "—")
     render_sources(value, inline_preview=bool(links))
     with st.expander("Chi tiết phản hồi API"):
+        a, b, c = st.columns(3)
+        a.metric("Thời gian API", f"{value.latency.total_ms:.1f} ms")
+        b.metric("Đoạn tài liệu" if value.mode == "docs_qa" else "Quyết định",
+                 str(len(value.evidence)) if value.mode == "docs_qa" else
+                 ("Chấp nhận" if value.decision == "accepted" else "Chuyển hỗ trợ"))
+        method = value.artifact_version.split("-", 1)[0]
+        c.metric("Phương pháp", method if method in RETRIEVERS else value.score_method or "—")
         st.caption("Thông tin phục vụ đối chiếu và kiểm tra tích hợp.")
         st.json(value.model_dump())
 
@@ -206,39 +178,38 @@ if "assist_stream" not in st.session_state:
     st.session_state.assist_stream = None
 
 with st.sidebar:
-    st.markdown('<div class="sl-wordmark">SupportLens<span style="color:#14796e">.</span></div>',
-                unsafe_allow_html=True)
-    st.caption("Tìm nguồn. Hiểu yêu cầu. Hỗ trợ đúng lúc.")
+    st.markdown('<div class="sl-wordmark">SupportLens</div>', unsafe_allow_html=True)
+    st.caption("Tra cứu tài liệu & phân luồng yêu cầu")
     st.divider()
     mode = st.radio("Không gian làm việc", list(MODES), format_func=MODES.get, key="mode")
     health, health_error = capabilities(API_URL)
-    st.markdown("**Kết nối dịch vụ**")
-    if health is None:
-        st.warning("Chưa xác định được trạng thái API")
-    else:
-        st.success("Đã kết nối API")
-        methods = ", ".join(health["docs_methods"]) or "chưa có"
-        st.caption(f"Retriever sẵn sàng: {methods}")
-        st.caption("Generator Docs-QA: " + ("sẵn sàng" if health.get("docs_generator_ready") else "chưa sẵn sàng"))
-        st.caption("Banking: " + ("đã nạp model" if health["banking_model_ready"] else "chưa nạp model"))
-        if health.get("banking_serving", {}).get("is_mock"):
-            st.warning("Banking API đang dùng MOCK để thử serving; không phải model thật.")
-    if st.button("Kiểm tra lại kết nối", use_container_width=True):
-        capabilities.clear()
-        st.rerun()
-    st.divider()
     st.button("＋ Hội thoại mới", on_click=new_conversation, args=(mode,), use_container_width=True)
-    st.caption("Xóa câu hỏi, kết quả và bản demo của chế độ đang chọn trong phiên này.")
+    st.caption("Bắt đầu lại chế độ đang chọn.")
+    st.divider()
+    with st.expander("Trạng thái dịch vụ"):
+        if health is None:
+            st.warning("Chưa xác định được trạng thái API")
+        else:
+            st.caption("Đã kết nối API")
+            methods = ", ".join(health["docs_methods"]) or "chưa có"
+            st.caption(f"Retriever sẵn sàng: {methods}")
+            st.caption("Generator Docs-QA: " + ("sẵn sàng" if health.get("docs_generator_ready") else "chưa sẵn sàng"))
+            st.caption("Banking: " + ("đã nạp model" if health["banking_model_ready"] else "chưa nạp model"))
+            if health.get("banking_serving", {}).get("is_mock"):
+                st.warning("Banking API đang dùng MOCK để thử serving; không phải model thật.")
+        if st.button("Kiểm tra lại kết nối", use_container_width=True):
+            capabilities.clear()
+            st.rerun()
     with st.expander("Địa chỉ API"):
         st.code(API_URL, language=None)
         st.caption("Cấu hình bằng biến SUPPORTLENS_API khi khởi động UI.")
         if health_error:
             st.text(health_error)
 
-st.markdown('<div class="sl-kicker">Không gian hỗ trợ / ' +
+st.markdown('<div class="sl-breadcrumb">SupportLens<span>/</span>' +
             ("Docs-QA" if mode == "docs_qa" else "Banking") + '</div>', unsafe_allow_html=True)
 st.title(MODES[mode])
-st.write("Tra cứu tài liệu MultiDoc2Dial và xem các đoạn nguồn liên quan đến câu hỏi." if mode == "docs_qa"
+st.write("Đặt câu hỏi và đối chiếu câu trả lời với tài liệu gốc." if mode == "docs_qa"
          else "Nhận diện yêu cầu trong 50 nhóm ngân hàng được hỗ trợ hoặc chuyển người xử lý.")
 
 conversation = st.session_state.conversations[mode]
@@ -390,8 +361,8 @@ elif st.session_state.assist_stream is not None:
 else:
     latest = conversation["latest"]
     if latest is None:
-        st.markdown('<div class="sl-empty"><strong>Bắt đầu từ một câu hỏi.</strong><br>'
-                    'Kết quả sẽ xuất hiện ở đây sau khi bạn gửi yêu cầu.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sl-empty"><strong>Chưa có kết quả</strong>'
+                    'Nhập câu hỏi ở trên để bắt đầu tra cứu.</div>', unsafe_allow_html=True)
     else:
         st.subheader("Kết quả mới nhất")
         st.write(latest["question"])
@@ -404,10 +375,10 @@ else:
                     st.text(latest["error"])
         else:
             render_response(latest["value"])
-            if latest.get("first_content_ms") is not None:
-                st.caption(f"Nhận nội dung đầu (client): {latest['first_content_ms']:.1f} ms · Không phải TTFT đo ở trình duyệt.")
         with st.expander("Request đã gửi"):
             st.json(latest["payload"])
+            if latest.get("first_content_ms") is not None:
+                st.caption(f"Nhận nội dung đầu (client): {latest['first_content_ms']:.1f} ms · Không phải TTFT đo ở trình duyệt.")
     if len(conversation["records"]) > 1:
         with st.expander(f"Lịch sử phiên · {len(conversation['records']) - 1} yêu cầu trước"):
             for record in reversed(conversation["records"][:-1]):
@@ -428,4 +399,4 @@ else:
                                f"{value.latency.total_ms:.1f} ms")
                 st.divider()
 
-st.caption("SupportLens · Docs-QA / Handoff-50 · Phiên làm việc local")
+st.caption("SupportLens · Chạy trên máy của bạn")

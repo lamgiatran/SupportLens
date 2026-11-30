@@ -1,0 +1,109 @@
+/* Layout reference: Dashboard Sidebar by Arun Dass on 21st.dev.
+   Streamlit presentation with Alabaster/Charcoal tones; native controls remain. */
+:root {
+  --sl-paper: #fbfaf7;
+  --sl-sidebar: #f1f0eb;
+  --sl-ink: #292c27;
+  --sl-muted: #6e7269;
+  --sl-rule: #dedfd7;
+}
+
+.stApp {
+  background: var(--sl-paper);
+  color: var(--sl-ink);
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+[data-testid="stHeader"] { background: rgba(251, 250, 247, .96); }
+[data-testid="stSidebar"] {
+  background: var(--sl-sidebar);
+  border-right: 1px solid var(--sl-rule);
+}
+.block-container { max-width: 1080px; padding-top: 2.5rem; padding-bottom: 3rem; }
+.stApp h1, .stApp h2, .stApp h3 {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--sl-ink);
+  letter-spacing: -.02em;
+}
+.stApp h1 { font-size: 1.8rem; font-weight: 600; padding-bottom: .3rem; }
+.stApp h2, .stApp h3 { font-size: 1.05rem; font-weight: 600; }
+.stApp p { line-height: 1.65; }
+.sl-wordmark { font-size: 1.25rem; font-weight: 650; letter-spacing: -.035em; }
+.sl-breadcrumb { color: var(--sl-muted); font-size: .75rem; margin-bottom: 1rem; }
+.sl-breadcrumb span { margin: 0 .5rem; color: #a2a59c; }
+.sl-empty {
+  padding: .5rem 0 1.25rem;
+  color: var(--sl-muted);
+  font-size: .9rem;
+}
+.sl-empty strong { display: block; color: var(--sl-ink); font-weight: 500; margin-bottom: .3rem; }
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  padding: .45rem .6rem;
+  border-radius: 5px;
+  width: 100%; box-sizing: border-box;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: #e4e5de; }
+.stApp [data-testid="stExpander"] {
+  background: transparent;
+  border: 0;
+}
+.stApp [data-testid="stExpander"] details {
+  border: 1px solid var(--sl-rule);
+  border-radius: 6px;
+}
+.stApp [data-testid="stExpander"] summary { font-size: .85rem; }
+.stApp [data-testid="stExpander"] summary:hover { background: #f2f2ec; }
+.stApp [data-testid="stMetric"] { background: transparent; border: 0; padding: 0; }
+.stApp [data-testid="stMetricValue"] { font-size: 1.15rem; color: var(--sl-ink); }
+.stApp [data-testid="stTextAreaRootElement"] {
+  background: #fff; border: 1px solid var(--sl-rule); border-radius: 6px; overflow: hidden;
+}
+.stApp [data-testid="stTextAreaRootElement"]:focus-within { border-color: #747d6b; box-shadow: 0 0 0 1px #747d6b; }
+.stApp [data-testid="stTextArea"] textarea { background: #fff; color: var(--sl-ink); line-height: 1.6; border: 0; }
+.stButton > button { border-radius: 6px; font-size: .875rem; box-shadow: none; }
+.stButton > button[kind="primary"] {
+  background: var(--sl-ink);
+  border-color: var(--sl-ink);
+  color: #fff;
+  font-weight: 500;
+}
+.stButton > button[kind="primary"]:hover { background: #42483d; border-color: #42483d; }
+.stApp hr { border-color: var(--sl-rule); }
+
+/* Citation navigation is the same fragment interaction as PR #18. */
+.sl-citation-source {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--sl-rule);
+  border-radius: 5px;
+  padding: 1rem 1.15rem;
+  scroll-margin-top: 5rem;
+}
+.sl-citation-source:target { display: block; }
+.sl-citation-source:focus { outline: 2px solid #747d6b; outline-offset: 2px; }
+.sl-citation-source h3 { font-size: .95rem; margin-top: 0; }
+.sl-citation-source .sl-source-passage {
+  white-space: pre-wrap;
+  max-height: 360px;
+  overflow-y: auto;
+  margin: .8rem 0;
+  border-left: 1px solid var(--sl-rule);
+  padding-left: .85rem;
+}
+.stApp .sl-source-passage, .stApp .sl-source-passage p {
+  color: var(--sl-ink);
+  font-size: .95rem;
+  line-height: 1.7;
+}
+.sl-citation-source .sl-source-meta { color: var(--sl-muted); font-size: .72rem; overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  [data-testid="stSidebar"][data-collapsed="false"] {
+    width: 248px; min-width: 248px; max-width: 248px;
+  }
+}
+@media (max-width: 700px) {
+  .block-container { padding: 4rem 1rem 2rem; }
+  .stApp h1 { font-size: 1.5rem; }
+  .sl-citation-source { padding: .8rem; }
+}
