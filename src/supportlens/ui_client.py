@@ -17,28 +17,28 @@ def fetch_health(base_url: str) -> tuple[dict | None, str | None]:
                 or not isinstance(value.get("docs_methods"), list)
                 or any(not isinstance(m, str) for m in value["docs_methods"])
                 or not isinstance(value.get("banking_model_ready"), bool)):
-            return None, "Phản hồi /health không đúng cấu trúc SupportLens."
+            return None, "The /health response does not match the SupportLens schema."
         if "banking_serving" in value:
             serving = value["banking_serving"]
             if not isinstance(serving, dict) or not isinstance(serving.get("is_mock"), bool):
-                return None, "Phản hồi /health không đúng cấu trúc SupportLens."
+                return None, "The /health response does not match the SupportLens schema."
         if "banking_methods" in value:
             methods = value["banking_methods"]
             if not isinstance(methods, list) or any(m not in ("H1", "H2", "H3", "H4") for m in methods):
-                return None, "Phản hồi /health không đúng cấu trúc SupportLens."
+                return None, "The /health response does not match the SupportLens schema."
         return value, None
     except (httpx.HTTPError, ValueError, UnicodeDecodeError) as error:
-        return None, f"Không đọc được trạng thái API: {error}"
+        return None, f"Could not read API status: {error}"
 
 
 def request_assist(base_url: str, payload: dict) -> tuple[AssistResponse | None, str | None]:
     try:
         response = httpx.post(base_url.rstrip("/") + "/v1/assist", json=payload, timeout=30)
     except httpx.HTTPError as error:
-        return None, f"Không kết nối được API: {error}"
+        return None, f"Could not connect to the API: {error}"
     value, error = parse_assist_response(response)
     if value is not None and value.mode != payload["mode"]:
-        return None, "API trả kết quả của chế độ khác với yêu cầu."
+        return None, "The API returned a result for a different workspace."
     return value, error
 
 

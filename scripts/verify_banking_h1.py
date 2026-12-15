@@ -88,7 +88,7 @@ def main():
         cases = []
         for sample, compared in zip(samples, comparison["cases"]):
             app.text_area[0].input(sample["input"]["question"]).run(timeout=60)
-            button(app, "Gửi câu hỏi").click().run(timeout=60)
+            button(app, "Send question").click().run(timeout=60)
             if app.exception:
                 raise RuntimeError(str(app.exception))
             record = app.session_state["conversations"]["banking_triage"]["latest"]
@@ -102,11 +102,11 @@ def main():
             handoff = actual["decision"] == "handoff"
             checks = {
                 "intent_visible": any(item.value == actual["predicted_intent"] for item in app.markdown),
-                "decision_visible": any(item.value == ("Chuyển hỗ trợ" if handoff else "Chấp nhận")
+                "decision_visible": any(item.value == ("Human review" if handoff else "Accepted")
                                         for item in app.metric),
                 "score_visible": any(f"{actual['score']:.6f}" in item.value for item in app.caption),
                 "handoff_reason_visible": not handoff or any(
-                    item.value.startswith("Lý do chuyển người:") for item in app.markdown),
+                    item.value.startswith("Handoff reason:") for item in app.markdown),
                 "no_document_sources": not actual["evidence"] and not actual["citations"],
                 "no_history_sent": record["payload"]["history"] == [],
             }
@@ -116,7 +116,7 @@ def main():
                           "ui": {key: actual[key] for key in FIELDS},
                           "different_fields": different, "ui_checks": checks})
         report["cases"] = cases
-        button(app, "＋ Hội thoại mới").click().run(timeout=60)
+        button(app, "＋ New conversation").click().run(timeout=60)
         report["ui_reset_passed"] = (
             not app.exception and app.text_area[0].value == "" and not app.metric
             and app.session_state["conversations"]["banking_triage"] == {

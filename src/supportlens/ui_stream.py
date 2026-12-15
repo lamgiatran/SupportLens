@@ -110,7 +110,7 @@ class AssistStream:
                                           evidence=tuple(response.evidence))
             elif kind == "error":
                 self._state = replace(state, status="error", text="", response=None,
-                                      error=f"Lỗi stream: {event.get('code', 'stream_failed')}")
+                                      error=f"Stream error: {event.get('code', 'stream_failed')}")
             else:
                 raise ValueError("Unknown stream event")
 
@@ -139,9 +139,9 @@ class AssistStream:
                         if self.snapshot().status != "running":
                             break
                     if self.snapshot().status == "running":
-                        self._fail("Stream bị ngắt trước khi nhận kết quả cuối. Nội dung tạm đã được xóa.")
+                        self._fail("The stream ended before the final result arrived. Provisional content has been cleared.")
         except Exception as error:
-            self._fail(f"Không nhận được stream hoàn chỉnh: {type(error).__name__}: {error}")
+            self._fail(f"Could not receive a complete stream: {type(error).__name__}: {error}")
         finally:
             with self._lock:
                 self._client = self._response = None

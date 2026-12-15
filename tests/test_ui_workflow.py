@@ -60,11 +60,11 @@ def test_ui_handles_malformed_health_without_crashing(monkeypatch, serving):
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "ui" / "app.py"))
         app.run(timeout=10)
         assert not app.exception
-        assert any("Chưa xác định được trạng thái API" in warning.value for warning in app.warning)
+        assert any("API status unavailable" in warning.value for warning in app.warning)
         # The unavailable health response must not prevent local demo use.
         app.radio(key="transport").set_value("Mock stream · Demo").run()
         app.text_area[0].input("test mock").run()
-        button(app, "Chạy mock stream").click().run()
+        button(app, "Run mock stream").click().run()
         assert not app.exception and app.session_state["mock_stream"].status == "running"
     finally:
         st.cache_data.clear()
@@ -117,20 +117,20 @@ def button(app, label):
 def test_docs_history_error_replacement_and_reset(ui):
     app, calls = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert not app.exception and app.metric[1].value == "3"
     app.text_area[0].input("second question").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert calls[-1]["history"] == [{"role": "user", "content": "uniqueaddress"}]
     assert not any(t["role"] == "assistant" for t in calls[-1]["history"])
     # Switching to Banking must not leak Docs history/evidence into its request.
     app.radio(key="mode").set_value("banking_triage").run()
     app.text_area[0].input("card?").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert calls[-1]["history"] == [] and app.error
     assert not app.metric and not app.exception
     app.radio(key="mode").set_value("docs_qa").run()
-    button(app, "＋ Hội thoại mới").click().run()
+    button(app, "＋ New conversation").click().run()
     state = app.session_state["conversations"]["docs_qa"]
     assert state == {"history": [], "records": [], "latest": None}
     assert app.text_area[0].value == "" and not app.metric
@@ -140,29 +140,29 @@ def test_failed_request_clears_current_result(ui, monkeypatch):
     import supportlens.ui_client as client
     app, _ = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert app.metric
     monkeypatch.setattr(client, "request_assist", lambda *a: (None, "HTTP 503: <html>Unavailable</html>"))
     app.text_area[0].input("new question").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert app.error and not app.metric and not app.exception
     latest = app.session_state["conversations"]["docs_qa"]["latest"]
     assert latest["value"] is None and latest["question"] == "new question"
 
 
-@pytest.mark.parametrize("scenario,status", [("Hoàn thành", "complete"), ("Lỗi giữa chừng", "error")])
+@pytest.mark.parametrize("scenario,status", [("Complete", "complete"), ("Error midway", "error")])
 def test_mock_ui_completion_error_cancel_and_reset(ui, scenario, status):
     app, calls = ui
     app.radio(key="transport").set_value("Mock stream · Demo").run()
     app.selectbox[0].set_value(scenario).run()
     app.text_area[0].input("test mock").run()
-    button(app, "Chạy mock stream").click().run()
+    button(app, "Run mock stream").click().run()
     assert app.session_state["mock_stream"].status == "running"
-    button(app, "Hủy stream").click().run()
+    button(app, "Cancel stream").click().run()
     assert app.session_state["mock_stream"].status == "cancelled"
     assert app.session_state["mock_stream"].visible == ""
     assert not any(text.value for text in app.text)
-    button(app, "Chạy mock stream").click().run()
+    button(app, "Run mock stream").click().run()
     stream = app.session_state["mock_stream"]
     app.session_state["mock_stream"] = replace(stream, cursor=len(stream.text) - 1
                                                 if status == "complete" else len(stream.text) // 2)
@@ -170,7 +170,7 @@ def test_mock_ui_completion_error_cancel_and_reset(ui, scenario, status):
     assert app.session_state["mock_stream"].status == status
     assert not app.exception and not calls
     assert app.session_state["conversations"]["docs_qa"]["history"] == []
-    button(app, "＋ Hội thoại mới").click().run()
+    button(app, "＋ New conversation").click().run()
     assert app.session_state["mock_stream"] is None
 
 
@@ -178,18 +178,54 @@ def test_unloaded_retriever_is_explicit_and_not_submitted(ui):
     app, calls = ui
     app.selectbox(key="retriever").set_value("R2").run()
     app.text_area[0].input("question").run()
-    assert button(app, "Gửi câu hỏi").disabled
-    assert any("R2 chưa sẵn sàng" in w.value for w in app.warning)
+    assert button(app, "Send question").disabled
+    assert any("R2 not ready" in w.value for w in app.warning)
     assert not calls and not app.exception
+
+
+def test_docs_question_precedes_collapsed_experiment_configuration(ui):
+    app, _ = ui
+    configuration = next(item for item in app.expander if item.label == "Experimental settings")
+    assert not configuration.proto.expanded
+    assert configuration.radio(key="transport").value == "Live API"
+    assert configuration.checkbox(key="stream_docs").label == "Stream the response"
+    children = list(app.main.children.values())
+    assert children.index(app.text_area[0]) < children.index(configuration)
+
+
+def test_answer_citation_opens_the_matching_passage_and_reset_removes_targets(ui, monkeypatch):
+    from supportlens.contracts import AssistResponse, Evidence, Latency
+    import supportlens.ui_client as client
+    app, _ = ui
+    evidence = [Evidence(evidence_id="other", doc_id="other-doc", domain="dmv", title="Other",
+                         text="A different passage.", score=1, unit="chunk"),
+                Evidence(evidence_id="appeal", doc_id="appeal-doc", domain="dmv", title="Appeal a TVB ticket conviction",
+                         text="You must file your appeal within 30 days of the date of conviction.",
+                         score=2, unit="chunk")]
+    value = AssistResponse(request_id="citation-test", mode="docs_qa", model_scope="multidoc2dial",
+                           artifact_version="R7-test", decision="answer", reason="generated_with_verified_citations",
+                           answer="You have 30 days [S2].", evidence=evidence, citations=["appeal"],
+                           latency=Latency(total_ms=1))
+    monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
+    app.text_area[0].input("How long do I have to appeal a TVB ticket conviction?").run()
+    button(app, "Send question").click().run()
+    answer = next(item.value for item in app.markdown if "You have 30 days" in item.value)
+    panel = next(item.value for item in app.markdown if '<section id="source-' in item.value)
+    target = answer.split("](#", 1)[1].split(")", 1)[0]
+    assert f'id="{target}"' in panel and "within 30 days" in panel
+    assert "A different passage" not in panel
+    button(app, "＋ New conversation").click().run()
+    assert not any('<section id="source-' in item.value for item in app.markdown)
+    assert not app.exception
 
 
 def test_blank_input_and_workspace_change_do_not_send_or_resume_mock(ui):
     app, calls = ui
-    button(app, "Gửi câu hỏi").click().run()
-    assert not calls and any("Nhập câu hỏi" in w.value for w in app.warning)
+    button(app, "Send question").click().run()
+    assert not calls and any("Enter a question" in w.value for w in app.warning)
     app.radio(key="transport").set_value("Mock stream · Demo").run()
     app.text_area[0].input("demo").run()
-    button(app, "Chạy mock stream").click().run()
+    button(app, "Run mock stream").click().run()
     app.radio(key="mode").set_value("banking_triage").run()
     assert app.session_state["mock_stream"] is None
     assert not calls and not app.exception
@@ -203,7 +239,7 @@ def test_mode_switch_preserves_drafts_and_reset_only_clears_active_mode(ui):
     app.text_area[0].input("Banking draft").run()
     app.radio(key="mode").set_value("docs_qa").run()
     assert app.text_area[0].value == "Docs draft"
-    button(app, "＋ Hội thoại mới").click().run()
+    button(app, "＋ New conversation").click().run()
     assert app.text_area[0].value == ""
     app.radio(key="mode").set_value("banking_triage").run()
     assert app.text_area[0].value == "Banking draft"
@@ -214,20 +250,20 @@ def test_mode_switch_preserves_drafts_and_reset_only_clears_active_mode(ui):
 def test_reset_during_mock_clears_stream_without_erasing_other_mode(ui):
     app, calls = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     saved_docs = app.session_state["conversations"]["docs_qa"].copy()
     app.radio(key="mode").set_value("banking_triage").run()
     app.radio(key="transport").set_value("Mock stream · Demo").run()
     app.text_area[0].input("card draft").run()
-    button(app, "Chạy mock stream").click().run()
+    button(app, "Run mock stream").click().run()
     assert app.session_state["mock_stream"].status == "running"
-    button(app, "＋ Hội thoại mới").click().run()
+    button(app, "＋ New conversation").click().run()
     assert app.session_state["mock_stream"] is None
     assert app.text_area[0].value == ""
     assert app.session_state["conversations"]["banking_triage"] == {
         "history": [], "records": [], "latest": None}
     app.radio(key="mode").set_value("docs_qa").run()
-    app.radio(key="transport").set_value("API thật").run()
+    app.radio(key="transport").set_value("Live API").run()
     assert app.session_state["conversations"]["docs_qa"] == saved_docs
     assert app.metric and len(calls) == 1 and not app.exception
 
@@ -237,18 +273,18 @@ def test_non_answer_text_is_not_displayed_or_saved_as_assistant(ui, monkeypatch,
     import supportlens.ui_client as client
     app, _ = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
     value = value.model_copy(update={"decision": decision, "answer": "UNFINISHED_ANSWER"})
     monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
     app.text_area[0].input("next question").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     state = app.session_state["conversations"]["docs_qa"]
     assert all(turn["role"] == "user" for turn in state["history"])
     assert not any("UNFINISHED_ANSWER" in item.value for item in app.markdown)
     # A later request moves the fallback into the visible session history.
     app.text_area[0].input("another question").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert not any("UNFINISHED_ANSWER" in item.value for item in app.markdown)
     assert not app.exception
 
@@ -257,53 +293,53 @@ def test_answer_sources_distinguish_citations_from_retrieval_and_reset(ui, monke
     import supportlens.ui_client as client
     app, _ = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
     cited = value.evidence[1]
     answer = value.model_copy(update={"decision": "answer", "answer": "Final answer.",
                                      "citations": [cited.evidence_id]})
     monkeypatch.setattr(client, "request_assist", lambda *a: (answer, None))
     app.text_area[0].input("question with answer").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     labels = [item.label for item in app.expander]
-    assert sum("Được trích dẫn" in label for label in labels) == 1
-    assert any(cited.title in label and "Được trích dẫn" in label for label in labels)
-    assert sum("Chỉ truy xuất" in label for label in labels) == len(value.evidence) - 1
-    summary = next(item.value for item in app.caption if item.value.startswith("Nguồn trích dẫn:"))
+    assert sum("Cited" in label for label in labels) == 1
+    assert any(cited.title in label and "Cited" in label for label in labels)
+    assert sum("Retrieved only" in label for label in labels) == len(value.evidence) - 1
+    summary = next(item.value for item in app.caption if item.value.startswith("Cited sources:"))
     assert cited.title in summary and cited.evidence_id in summary
     assert value.evidence[0].evidence_id not in summary
     for item in value.evidence:
         assert any(item.text in element.value for element in app.markdown)
         assert any(item.evidence_id in element.value and item.doc_id in element.value
                    for element in app.caption)
-    assert any("không phải xác suất" in element.value for element in app.caption)
-    button(app, "＋ Hội thoại mới").click().run()
-    assert not any("Được trích dẫn" in item.label or "Chỉ truy xuất" in item.label for item in app.expander)
-    assert not any(item.value == "Nguồn tài liệu" for item in app.subheader)
+    assert any("not the probability" in element.value for element in app.caption)
+    button(app, "＋ New conversation").click().run()
+    assert not any("Cited" in item.label or "Retrieved only" in item.label for item in app.expander)
+    assert not any(item.value == "Document sources" for item in app.subheader)
     assert not app.exception
 
 
 @pytest.mark.parametrize("reason,message", [
     ("retrieval_below_dev_threshold;gate_not_fitted",
-     "Các đoạn tài liệu tìm được chưa đủ bằng chứng để hệ thống trả lời tự động."),
+     "The retrieved passages do not provide enough evidence for an automatic answer."),
     ("new_backend_reason;extra_context", "new_backend_reason;extra_context"),
-    ("", "Dịch vụ chưa cung cấp lý do cụ thể."),
+    ("", "The service did not provide a specific reason."),
 ])
 def test_docs_handoff_reason_is_visible_with_sources_and_in_history(ui, monkeypatch, reason, message):
     import supportlens.ui_client as client
     app, _ = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
     handoff = value.model_copy(update={"decision": "handoff", "reason": reason})
     monkeypatch.setattr(client, "request_assist", lambda *a: (handoff, None))
     app.text_area[0].input("handoff question").run()
-    button(app, "Gửi câu hỏi").click().run()
-    assert any("Lý do chuyển người: " + message == item.value for item in app.markdown)
-    assert any("Chỉ truy xuất" in item.label for item in app.expander)
-    assert not any("Được trích dẫn" in item.label for item in app.expander)
-    button(app, "Gửi câu hỏi").click().run()
-    assert any("Lý do chuyển người: " + message == item.value for item in app.caption)
+    button(app, "Send question").click().run()
+    assert any("Handoff reason: " + message == item.value for item in app.markdown)
+    assert any("Retrieved only" in item.label for item in app.expander)
+    assert not any("Cited" in item.label for item in app.expander)
+    button(app, "Send question").click().run()
+    assert any("Handoff reason: " + message == item.value for item in app.caption)
     assert not app.exception
 
 
@@ -311,17 +347,17 @@ def test_handoff_without_evidence_does_not_keep_previous_source_cards(ui, monkey
     import supportlens.ui_client as client
     app, _ = ui
     app.text_area[0].input("uniqueaddress").run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     value = app.session_state["conversations"]["docs_qa"]["latest"]["value"]
     handoff = value.model_copy(update={"decision": "handoff", "evidence": [],
                                       "reason": "retrieval_below_dev_threshold"})
     monkeypatch.setattr(client, "request_assist", lambda *a: (handoff, None))
     app.text_area[0].input("no evidence question").run()
-    button(app, "Gửi câu hỏi").click().run()
-    assert any("Không có đoạn tài liệu nguồn" in item.value for item in app.info)
-    assert not any("Chỉ truy xuất" in item.label or "Được trích dẫn" in item.label for item in app.expander)
-    button(app, "＋ Hội thoại mới").click().run()
-    assert not any("Lý do chuyển người:" in item.value for item in app.markdown)
+    button(app, "Send question").click().run()
+    assert any("No source passages are available" in item.value for item in app.info)
+    assert not any("Retrieved only" in item.label or "Cited" in item.label for item in app.expander)
+    button(app, "＋ New conversation").click().run()
+    assert not any("Handoff reason:" in item.value for item in app.markdown)
     assert not app.exception
 
 
@@ -337,10 +373,10 @@ def test_banking_handoff_shows_backend_reason_without_document_sources(ui, monke
     monkeypatch.setattr(client, "request_assist", lambda *a: (value, None))
     app.radio(key="mode").set_value("banking_triage").run()
     app.text_area[0].input("card question").run()
-    button(app, "Gửi câu hỏi").click().run()
-    assert any("Lý do chuyển người: banking_reason_from_pipeline" == item.value for item in app.markdown)
-    assert any(item.value == "Nhóm đề xuất · Chưa chấp nhận" for item in app.subheader)
-    assert not any(item.value == "Nguồn tài liệu" for item in app.subheader)
+    button(app, "Send question").click().run()
+    assert any("Handoff reason: banking_reason_from_pipeline" == item.value for item in app.markdown)
+    assert any(item.value == "Suggested intent · Not accepted" for item in app.subheader)
+    assert not any(item.value == "Document sources" for item in app.subheader)
     assert not app.exception
 
 
@@ -351,7 +387,7 @@ def test_banking_selector_only_offers_loaded_methods(ui, monkeypatch):
         "docs_methods": ["R1"], "banking_model_ready": True,
         "banking_methods": ["H1"],
         "banking_serving": {"state": "ready", "is_mock": False}}, None))
-    button(app, "Kiểm tra lại kết nối").click().run()
+    button(app, "Check connection").click().run()
     app.radio(key="mode").set_value("banking_triage").run()
     selector = app.selectbox(key="score_method")
     assert selector.options == ["H1"] and not selector.disabled

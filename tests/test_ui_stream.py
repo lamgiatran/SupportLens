@@ -54,7 +54,7 @@ class GatedStream(httpx.SyncByteStream):
 
     def __iter__(self):
         yield encode(START)
-        yield encode({"event": "delta", "text": "DRAFT chữ chưa kiểm chứng"})
+        yield encode({"event": "delta", "text": "DRAFT unverified text"})
         self.ready.set()
         assert self.release.wait(10), "test must release the controlled stream"
         yield encode({"event": "done", "response": final_response(self.decision)})
@@ -164,7 +164,7 @@ def button(app, label):
 
 def submit(app):
     app.text_area[0].input(PAYLOAD["question"]).run()
-    button(app, "Gửi câu hỏi").click().run()
+    button(app, "Send question").click().run()
     assert not app.exception
     assert any("DRAFT" in item.value for item in app.text)
     assert any("Address source" in item.label for item in app.expander)
@@ -185,20 +185,20 @@ def test_ui_renders_authoritative_done_and_only_records_final_answers(stream_ui,
     assistant = [turn["content"] for turn in state["history"] if turn["role"] == "assistant"]
     assert assistant == ([final_response()["answer"]] if decision == "answer" else [])
     assert any("FINAL verified" in item.value for item in app.markdown) == (decision == "answer")
-    assert any("Được trích dẫn" in item.label for item in app.expander) == (decision == "answer")
-    assert not button(app, "Gửi câu hỏi").disabled
+    assert any("Cited" in item.label for item in app.expander) == (decision == "answer")
+    assert not button(app, "Send question").disabled
 
 
 def test_ui_cancel_removes_partial_text_and_does_not_add_history(stream_ui):
     app, gates, handles, _ = stream_ui
     submit(app)
-    button(app, "Hủy stream").click().run()
+    button(app, "Cancel stream").click().run()
     gates[-1].release.set()
     handles[-1].wait()
     app.run()
     state = app.session_state["conversations"]["docs_qa"]
     assert not state["history"] and state["latest"]["cancelled"]
-    assert any("Đã hủy stream" in item.value for item in app.warning)
+    assert any("Stream cancelled" in item.value for item in app.warning)
     assert not app.text and not any("FINAL verified" in item.value for item in app.markdown)
     assert not app.exception
 
@@ -208,7 +208,7 @@ def test_reset_or_context_switch_detaches_worker_and_rejects_late_completion(str
     app, gates, handles, _ = stream_ui
     submit(app)
     if action == "reset":
-        button(app, "＋ Hội thoại mới").click().run()
+        button(app, "＋ New conversation").click().run()
     elif action == "mode":
         app.radio(key="mode").set_value("banking_triage").run()
     else:
